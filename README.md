@@ -126,9 +126,17 @@ After installing the extension, you'll see a new Group Code icon in your Activit
 
 ### Creating Code Groups
 
+#### Bookmark a line
+
+Place the cursor on a line in a workspace file and choose **Add to Group as Bookmark…** from the editor context menu or Command Palette. Choose an existing group or enter a new path such as `Checkout > Payments`. The bookmark appears alongside comment-based entries in both Group Code views and **Show Code Groups**.
+
+Group Code saves the bookmark in `.groupcode/codegroups.json` and keeps it through rescans and restarts. Click the bookmark to open its target. If a refactor makes the location ambiguous, place the cursor on the intended line, right-click the bookmark in the tree, and choose **Reattach Bookmark to Current Line**. Choose **Remove Bookmark** in the same menu to delete it.
+
+Renaming or moving a file in VS Code’s Explorer updates its bookmark paths within the workspace folder. When moving code to another workspace folder, add the bookmark there and remove the old entry.
+
 #### Manual Method
 
-Add special comments to your code using the @group tag:
+Add a native comment at a useful feature entry point using the @group tag. Start with a few navigation landmarks per feature; there is no need to annotate every function or line.
 ```
 @group GroupName: Description of functionality
 ```
@@ -329,7 +337,7 @@ Each language uses its native comment syntax to define code groups.
 
 ### General
 
-- **Consistent Naming**: Use the same group name across different files
+- **Consistent Naming**: Use the same full group path across files that implement the same feature. Different features should have distinct paths, such as `Checkout > Validation` and `Account > Validation`.
 - **Descriptive Groups**: Choose meaningful group names that reflect functionality
 - **Correct Format**: Always use colon (:) not dash (-) after group name
 - **Regular Refreshing**: The extension auto-refreshes, but you can manually refresh after major changes
@@ -337,7 +345,7 @@ Each language uses its native comment syntax to define code groups.
 
 ### With AI Features
 
-- **Review Before Applying**: Always review AI-generated groups before accepting
+- **Review Before Applying**: Keep only AI-generated groups that add useful feature navigation; remove repetitive or overly detailed suggestions before saving.
 - **Start Small**: Try AI generation on a single file first to see how it works
 - **Iterative Approach**: Generate, review, adjust, and regenerate if needed
 - **Use Explicit Commands**: Use `@groupcode generate workspace` for clarity
@@ -345,10 +353,17 @@ Each language uses its native comment syntax to define code groups.
 
 ### Code Organization
 
-- **Inline Comments**: Use inline code group comments for pinpointing specific functionality
-- **Mixed Approaches**: Combine standalone comments for major blocks with inline comments for important lines
+- **Feature Landmarks**: Tag a few meaningful entry points, such as a feature's handler, query, and UI section across files. Add another annotation only when it provides a useful navigation destination.
+- **Sparse Placement**: Prefer standalone comments above those entry points. Inline annotations are supported when useful, but annotating every function or line makes the map harder to maintain.
 - **Hierarchical Groups**: Use `>` separator for nested organization (e.g., `@group Auth > OAuth > Google`)
 - **Consistent Hierarchy**: Keep hierarchy naming consistent across files for better organization
+- **Maintain With the Code**: Update or remove annotations when responsibilities change. These are versioned source comments, so review their diffs and naming alongside the implementation.
+
+### Linting and Comment Conventions
+
+`@group` uses ordinary comments: `// @group Checkout > Payments: Charge order` in JavaScript/TypeScript and `-- @group Checkout > Payments: Read paid orders` in SQL. Short annotations passed our ESLint recommended checks for JS/TS and SQLFluff's default rules for ANSI, PostgreSQL, and T-SQL without pattern exclusions. See [the tested versions, configurations, and reproduction steps](docs/LINT_COMPATIBILITY.md).
+
+Comments still follow your project's rules. SQLFluff's default 80-character limit can flag long annotations; ESLint comment spacing or length rules can also apply, just as they do to ordinary bookmarks. Keep the full annotation, including indentation, within your project's line limit and shorten descriptions when needed. Prefer a separate ordinary comment for navigation tags beside existing JSDoc; documentation tools may give `@group` their own meaning. Run your normal lint command after adding tags and address the reported rule rather than adding blanket lint exclusions.
 
 ## Troubleshooting
 
@@ -404,9 +419,13 @@ AI generation requests structured annotations and inserts comments locally. It r
 
 ## Data Storage
 
-Each workspace folder owns its `.groupcode/codegroups.json` index and `functionalities.json` metadata. The index is provisional at startup and refreshed when startup scanning is enabled. Full rescans preserve `.groupcode/settings.json` and unrelated files.
+Each workspace folder owns its `.groupcode/codegroups.json` and `functionalities.json` metadata. The former holds both saved bookmarks (entries with `"source": "bookmark"`) and the index of `@group` comments. Scanning refreshes the comment entries and preserves bookmarks. Bookmarking changes the metadata only, so source files keep their original contents.
 
-Favorites, tree state, and model metadata use VS Code's extension storage on the active extension host. Existing `~/.groupcode/<workspace-hash>/` favorites and tree state remain readable during migration. You can add `.groupcode/` to `.gitignore` to keep generated workspace metadata out of Git.
+Each bookmark stores a group name (`functionality`), a workspace-relative `filePath`, a stable `id`, the selected line’s text (`anchor`), and a one-based line hint (`lineNumbers`). Optional `before` and `after` text helps identify repeated lines. A language provider can also supply a qualified `symbol` when the cursor is on a declaration.
+
+Commit `.groupcode/codegroups.json` to share bookmarks with teammates. If your project ignores `.groupcode/`, update its ignore rules to include this file. Use a bookmark-aware version of Group Code throughout the team. Version 1.10.1 and earlier can overwrite bookmark entries when saving the index.
+
+Favorites, tree state, and model metadata use VS Code's extension storage on the active extension host. Existing `~/.groupcode/<workspace-hash>/` favorites and tree state remain readable during migration.
 
 ## Development and validation
 

@@ -563,6 +563,7 @@
   <div class="sidebar-section">
     <div class="sidebar-section-title">Core Features</div>
     <a href="#comment-syntax"><span class="icon">&#9632;</span> Comment Syntax</a>
+    <a href="#tagging-guidance"><span class="icon">&#9632;</span> Tagging &amp; Linting</a>
     <a href="#hierarchical-groups"><span class="icon">&#9632;</span> Hierarchical Groups</a>
     <a href="#tree-views"><span class="icon">&#9632;</span> Tree Views</a>
     <a href="#navigation"><span class="icon">&#9632;</span> Navigation</a>
@@ -657,6 +658,7 @@
       <li><a href="#installation">Installation</a></li>
       <li><a href="#quick-start">Quick Start</a></li>
       <li><a href="#comment-syntax">Comment Syntax</a></li>
+      <li><a href="#tagging-guidance">Tagging &amp; Linting</a></li>
       <li><a href="#hierarchical-groups">Hierarchical Groups</a></li>
       <li><a href="#tree-views">Tree Views</a></li>
       <li><a href="#navigation">Navigation</a></li>
@@ -789,7 +791,7 @@
     <li>
       <div class="step-body">
         <strong>Add your first @group comment</strong>
-        <p>Above any function or block, type a comment using the <code>@group</code> syntax (see <a href="#comment-syntax">Comment Syntax</a> for all formats).</p>
+        <p>Choose a useful feature entry point, such as a handler, query, or UI section, and add a comment above it using the <code>@group</code> syntax (see <a href="#comment-syntax">Comment Syntax</a> for all formats). Start with a few landmarks per feature.</p>
       </div>
     </li>
     <li>
@@ -885,7 +887,7 @@ export function validateToken(token: string) {
   <div class="callout tip">
     <div class="callout-icon">&#10003;</div>
     <div class="callout-body">
-      <p><strong>Tip:</strong> Place the <code>@group</code> comment on the line immediately above the function, class, or block it belongs to. This makes hover cards and tree entries as precise as possible.</p>
+      <p><strong>Tip:</strong> Place the <code>@group</code> comment immediately above the feature entry point it belongs to. Add another only when it provides a useful navigation destination; every function or line does not need a tag.</p>
     </div>
   </div>
 
@@ -893,6 +895,22 @@ export function validateToken(token: string) {
     <a href="images/annotations.jpg" target="_blank" rel="noopener" title="Open full-size screenshot"><img src="images/annotations.jpg" alt="Two at-group annotations in the checkout TypeScript source" width="1600" height="1000" loading="lazy" /></a>
     <figcaption><strong>Annotations in context</strong>The walkthrough shows <code>@group</code> comments in the editor and their corresponding entries in the explorer.</figcaption>
   </figure>
+
+  <!-- ===== TAGGING GUIDANCE ===== -->
+  <h2 id="tagging-guidance">Tagging &amp; Linting</h2>
+  <p>Treat annotations as a small, maintained feature map. A few useful landmarks across a feature's handler, SQL query, and UI are a good starting point.</p>
+  <ul>
+    <li><strong>Tag feature entry points:</strong> Prefer standalone comments above meaningful sections. Inline annotations are supported, but avoid tagging every function or line.</li>
+    <li><strong>Share names deliberately:</strong> Use the same full path only for related code. <code>Checkout &gt; Validation</code> and <code>Account &gt; Validation</code> keep unrelated features separate; a shared <code>Validation</code> name groups their entries together.</li>
+    <li><strong>Keep descriptions short:</strong> Fit the entire comment, including indentation, within your project's line limit. Put longer explanations in ordinary comments or documentation.</li>
+    <li><strong>Maintain tags with the feature:</strong> Rename or remove stale annotations when code moves or changes responsibility. Review their source diffs like other comments.</li>
+    <li><strong>Review AI suggestions:</strong> Keep only annotations that help you navigate. Remove repetitive suggestions before saving.</li>
+  </ul>
+
+  <h3>ESLint and SQLFluff</h3>
+  <p><code>// @group</code> and <code>-- @group</code> are ordinary native comments. Short annotations passed our ESLint recommended checks for JavaScript/TypeScript and SQLFluff's default rules for ANSI, PostgreSQL, and T-SQL without pattern exclusions.</p>
+  <p>Project comment rules still apply. Long SQL annotations trigger SQLFluff's default 80-character limit (<code>LT05</code>); ESLint spacing and length rules can also report comments, just as they can report ordinary bookmarks. Shorten an annotation or follow the reported rule instead of adding blanket lint exclusions.</p>
+  <p>Prefer separate ordinary navigation comments beside existing JSDoc. Although the tested JSDoc plugin accepts <code>@group</code>, documentation tools such as TypeDoc give it their own meaning. Run your project's usual lint command after adding tags. These checks cover the fixtures and configurations described in the <a href="../docs/LINT_COMPATIBILITY.md">compatibility report and reproduction steps</a>; custom plugins, SQL templates, and other dialects need their own checks.</p>
 
   <!-- ===== HIERARCHICAL GROUPS ===== -->
   <h2 id="hierarchical-groups">Hierarchical Groups</h2>
@@ -929,6 +947,7 @@ export function validateToken(token: string) {
 
   <h3>Best Practices</h3>
   <ul>
+    <li>Choose a few <strong>feature-level navigation landmarks</strong> and reuse the same full path across related files. Avoid repeating generic leaf names without their feature context.</li>
     <li>Use <strong>consistent casing</strong> — <code>Auth &gt; Login</code> and <code>auth &gt; login</code> are treated as the same group.</li>
     <li>Keep hierarchy levels to <strong>3–4 max</strong> for readability.</li>
     <li>Use <strong>noun phrases</strong> for parent nodes (<code>Auth</code>, <code>Database</code>) and <strong>verb/action phrases</strong> for leaves (<code>Validation</code>, <code>Query</code>).</li>
@@ -1335,7 +1354,7 @@ export function validateToken(token: string) {
   <div class="callout tip">
     <div class="callout-icon">&#10003;</div>
     <div class="callout-body">
-      <p>Run <code>@groupcode /generate</code> on a new file to instantly document its structure. Then refine the generated group names to match your project's naming conventions.</p>
+      <p>Start with <code>@groupcode /generate</code> on a single file and review the proposed source changes. Keep a few useful feature landmarks, remove repetitive tags, and refine names to match your project's conventions before saving. Generation can suggest more detail than your feature map needs.</p>
     </div>
   </div>
 

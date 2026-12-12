@@ -1,7 +1,238 @@
 {
   "version": "1.3.0",
-  "totalFunctionalities": 389,
+  "totalFunctionalities": 352,
   "functionalities": {
+    "models > tree items": {
+      "level": 2,
+      "parent": "models",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "models": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "models > tree items"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "ui > tree item > renderer": {
+      "level": 3,
+      "parent": "ui > tree item",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ui": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "ui > navigation",
+        "ui > prompts",
+        "ui > statusbar",
+        "ui > tree item"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "ui > tree item": {
+      "level": 2,
+      "parent": "ui",
+      "children": [
+        "ui > tree item > helpers",
+        "ui > tree item > renderer"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "ui > tree item > helpers": {
+      "level": 3,
+      "parent": "ui > tree item",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > tree provider > code groups": {
+      "level": 3,
+      "parent": "providers > tree provider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "providers > persistence",
+        "providers > search",
+        "providers > tree provider"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "providers > tree provider": {
+      "level": 2,
+      "parent": "providers",
+      "children": [
+        "providers > tree provider > adapter",
+        "providers > tree provider > children",
+        "providers > tree provider > code groups",
+        "providers > tree provider > initialization",
+        "providers > tree provider > refresh",
+        "providers > tree provider > utilities",
+        "providers > tree provider > view management"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "providers > tree provider > initialization": {
+      "level": 3,
+      "parent": "providers > tree provider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > tree provider > view management": {
+      "level": 3,
+      "parent": "providers > tree provider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > tree provider > utilities": {
+      "level": 3,
+      "parent": "providers > tree provider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > persistence > load state": {
+      "level": 3,
+      "parent": "providers > persistence",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > persistence": {
+      "level": 2,
+      "parent": "providers",
+      "children": [
+        "providers > persistence > load state",
+        "providers > persistence > save state"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "providers > persistence > save state": {
+      "level": 3,
+      "parent": "providers > persistence",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > search > filter": {
+      "level": 3,
+      "parent": "providers > search",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > search": {
+      "level": 2,
+      "parent": "providers",
+      "children": [
+        "providers > search > filter",
+        "providers > search > matching",
+        "providers > search > query"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "providers > search > query": {
+      "level": 3,
+      "parent": "providers > search",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > search > matching": {
+      "level": 3,
+      "parent": "providers > search",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > tree provider > refresh": {
+      "level": 3,
+      "parent": "providers > tree provider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > tree provider > adapter": {
+      "level": 3,
+      "parent": "providers > tree provider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "providers > tree provider > children": {
+      "level": 3,
+      "parent": "providers > tree provider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "performance > cache": {
+      "level": 2,
+      "parent": "performance",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "performance": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "performance > cache"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
     "data > models > groupdefinition": {
       "level": 3,
       "parent": "data > models",
@@ -106,209 +337,134 @@
         "ts"
       ]
     },
-    "integration > copilot > core": {
+    "workspace > retrieval > functionalitygroups": {
       "level": 3,
-      "parent": "integration > copilot",
+      "parent": "workspace > retrieval",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
         "ts"
       ]
     },
-    "integration": {
+    "workspace": {
       "level": 1,
       "parent": null,
       "children": [
-        "integration > ai",
-        "integration > availability",
-        "integration > copilot"
+        "workspace > folders",
+        "workspace > group management",
+        "workspace > groupcode",
+        "workspace > retrieval"
       ],
       "groupCount": 0,
       "fileTypes": []
     },
-    "integration > copilot": {
+    "workspace > retrieval": {
       "level": 2,
-      "parent": "integration",
+      "parent": "workspace",
       "children": [
-        "integration > copilot > core",
-        "integration > copilot > initialization"
+        "workspace > retrieval > allgroups",
+        "workspace > retrieval > byfunctionality",
+        "workspace > retrieval > functionalities",
+        "workspace > retrieval > functionalitygroups"
       ],
       "groupCount": 0,
       "fileTypes": []
     },
-    "integration > copilot > initialization": {
+    "workspace > retrieval > functionalities": {
       "level": 3,
-      "parent": "integration > copilot",
+      "parent": "workspace > retrieval",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
         "ts"
       ]
     },
-    "integration > availability > check": {
+    "workspace > retrieval > allgroups": {
       "level": 3,
-      "parent": "integration > availability",
+      "parent": "workspace > retrieval",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
         "ts"
       ]
     },
-    "integration > availability": {
+    "workspace > retrieval > byfunctionality": {
+      "level": 3,
+      "parent": "workspace > retrieval",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ui > navigation > opengroup": {
+      "level": 3,
+      "parent": "ui > navigation",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ui > navigation": {
       "level": 2,
-      "parent": "integration",
+      "parent": "ui",
       "children": [
-        "integration > availability > check",
-        "integration > availability > status"
+        "ui > navigation > functionalitieslist",
+        "ui > navigation > opengroup",
+        "ui > navigation > quickpickgroups"
       ],
       "groupCount": 0,
       "fileTypes": []
     },
-    "integration > availability > status": {
+    "ui > navigation > quickpickgroups": {
       "level": 3,
-      "parent": "integration > availability",
+      "parent": "ui > navigation",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
         "ts"
       ]
     },
-    "ai > suggestions > groupname": {
+    "ui > navigation > functionalitieslist": {
       "level": 3,
-      "parent": "ai > suggestions",
+      "parent": "ui > navigation",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
         "ts"
       ]
     },
-    "ai": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "ai > analysis",
-        "ai > explanation",
-        "ai > similarity",
-        "ai > suggestions"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "ai > suggestions": {
+    "ui > statusbar": {
       "level": 2,
-      "parent": "ai",
-      "children": [
-        "ai > suggestions > description",
-        "ai > suggestions > groupname"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "ai > suggestions > description": {
-      "level": 3,
-      "parent": "ai > suggestions",
+      "parent": "ui",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
         "ts"
       ]
     },
-    "ai > analysis > groupanalysis": {
+    "workspace > group management > clear": {
       "level": 3,
-      "parent": "ai > analysis",
+      "parent": "workspace > group management",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
         "ts"
       ]
     },
-    "ai > analysis": {
+    "workspace > group management": {
       "level": 2,
-      "parent": "ai",
+      "parent": "workspace",
       "children": [
-        "ai > analysis > groupanalysis"
+        "workspace > group management > clear"
       ],
       "groupCount": 0,
       "fileTypes": []
     },
-    "prompts > builders > groupname": {
+    "utilities > string > similarity": {
       "level": 3,
-      "parent": "prompts > builders",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "prompts": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "prompts > builders"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "prompts > builders": {
-      "level": 2,
-      "parent": "prompts",
-      "children": [
-        "prompts > builders > analysis",
-        "prompts > builders > description",
-        "prompts > builders > groupname",
-        "prompts > builders > similarity"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "prompts > builders > description": {
-      "level": 3,
-      "parent": "prompts > builders",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "prompts > builders > analysis": {
-      "level": 3,
-      "parent": "prompts > builders",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ai > similarity > check": {
-      "level": 3,
-      "parent": "ai > similarity",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ai > similarity": {
-      "level": 2,
-      "parent": "ai",
-      "children": [
-        "ai > similarity > check"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "prompts > builders > similarity": {
-      "level": 3,
-      "parent": "prompts > builders",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "utilities > normalization > groupname": {
-      "level": 3,
-      "parent": "utilities > normalization",
+      "parent": "utilities > string",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
@@ -328,99 +484,6 @@
       ],
       "groupCount": 0,
       "fileTypes": []
-    },
-    "utilities > normalization": {
-      "level": 2,
-      "parent": "utilities",
-      "children": [
-        "utilities > normalization > getnormalized",
-        "utilities > normalization > groupname",
-        "utilities > normalization > variations"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "ai > explanation > codegroup": {
-      "level": 3,
-      "parent": "ai > explanation",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ai > explanation": {
-      "level": 2,
-      "parent": "ai",
-      "children": [
-        "ai > explanation > codegroup"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "exports > singleton > instance": {
-      "level": 3,
-      "parent": "exports > singleton",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "exports": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "exports > singleton"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "exports > singleton": {
-      "level": 2,
-      "parent": "exports",
-      "children": [
-        "exports > singleton > instance"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "utilities > grouping > groupbyfunctionality": {
-      "level": 3,
-      "parent": "utilities > grouping",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "utilities > grouping": {
-      "level": 2,
-      "parent": "utilities",
-      "children": [
-        "utilities > grouping > groupbyfunctionality",
-        "utilities > grouping > mergegroups"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "utilities > grouping > mergegroups": {
-      "level": 3,
-      "parent": "utilities > grouping",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "utilities > string > similarity": {
-      "level": 3,
-      "parent": "utilities > string",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
     },
     "utilities > string": {
       "level": 2,
@@ -698,103 +761,6 @@
       "groupCount": 0,
       "fileTypes": []
     },
-    "extension > prompts > rating": {
-      "level": 3,
-      "parent": "extension > prompts",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "extension": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "extension > core",
-        "extension > prompts"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "extension > prompts": {
-      "level": 2,
-      "parent": "extension",
-      "children": [
-        "extension > prompts > initialization",
-        "extension > prompts > rating"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "extension > prompts > initialization": {
-      "level": 3,
-      "parent": "extension > prompts",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "telemetry > usage > increment": {
-      "level": 3,
-      "parent": "telemetry > usage",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "telemetry": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "telemetry > usage"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "telemetry > usage": {
-      "level": 2,
-      "parent": "telemetry",
-      "children": [
-        "telemetry > usage > increment"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "ui > prompts > ratingdialog": {
-      "level": 3,
-      "parent": "ui > prompts",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ui": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "ui > components",
-        "ui > favorites",
-        "ui > navigation",
-        "ui > prompts",
-        "ui > statusbar",
-        "ui > tree item"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "ui > prompts": {
-      "level": 2,
-      "parent": "ui",
-      "children": [
-        "ui > prompts > ratingdialog"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
     "types > models > patternsuggestion": {
       "level": 3,
       "parent": "types > models",
@@ -886,6 +852,17 @@
       "fileTypes": [
         "ts"
       ]
+    },
+    "utilities > normalization": {
+      "level": 2,
+      "parent": "utilities",
+      "children": [
+        "utilities > normalization > getnormalized",
+        "utilities > normalization > groupname",
+        "utilities > normalization > variations"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
     },
     "analysis > similarity > findsimilar": {
       "level": 3,
@@ -1041,6 +1018,17 @@
       "fileTypes": [
         "ts"
       ]
+    },
+    "integration": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "integration > ai",
+        "integration > availability",
+        "integration > copilot"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
     },
     "integration > ai": {
       "level": 2,
@@ -1256,10 +1244,8 @@
       "children": [
         "validation > hierarchy"
       ],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
+      "groupCount": 0,
+      "fileTypes": []
     },
     "validation > hierarchy": {
       "level": 2,
@@ -1315,1745 +1301,6 @@
       "groupCount": 0,
       "fileTypes": []
     },
-    "${groupname}${description ? '": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "', suffix": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 3,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testsetup": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "testsetup > moduleloader"
-      ],
-      "groupCount": 3,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > commentparser": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "unittests > analyzepatterns",
-        "unittests > buildhierarchytree",
-        "unittests > codeblockcapture",
-        "unittests > codegroupprovider",
-        "unittests > commentdetection",
-        "unittests > commentparser",
-        "unittests > completionprovider",
-        "unittests > cssparsing",
-        "unittests > edgecases",
-        "unittests > enrichgroupsbatch",
-        "unittests > enrichwithhierarchy",
-        "unittests > fileutils",
-        "unittests > findmatchinggroup",
-        "unittests > findsimilargroups",
-        "unittests > formathierarchypath",
-        "unittests > generatereport",
-        "unittests > getancestorpaths",
-        "unittests > getfilename",
-        "unittests > getfiletype",
-        "unittests > getfunctionalitiesatlevel",
-        "unittests > gethierarchydepth",
-        "unittests > getparent",
-        "unittests > globpattern",
-        "unittests > groupbyfunctionality",
-        "unittests > groupdefinition",
-        "unittests > groupingutils",
-        "unittests > groupmanager",
-        "unittests > hierarchicalparsing",
-        "unittests > hierarchydisplay",
-        "unittests > hierarchyutils",
-        "unittests > hovercontent",
-        "unittests > hoverprovider",
-        "unittests > hoverrange",
-        "unittests > htmlparsing",
-        "unittests > isdescendantof",
-        "unittests > issupportedfiletype",
-        "unittests > isvalidhierarchy",
-        "unittests > javascriptparsing",
-        "unittests > longfilelists",
-        "unittests > mergegroups",
-        "unittests > normalization",
-        "unittests > parsehierarchy",
-        "unittests > patternanalyzer",
-        "unittests > pythonparsing",
-        "unittests > rangestolinenumbers",
-        "unittests > returnnull",
-        "unittests > similarity",
-        "unittests > singleton",
-        "unittests > suggesthierarchies",
-        "unittests > supportedextensions"
-      ],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > javascriptparsing": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "authentication": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 5,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "auth": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "auth > login"
-      ],
-      "groupCount": 5,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "database": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "security": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > hierarchicalparsing": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "auth > login > validation": {
-      "level": 3,
-      "parent": "auth > login",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "auth > login": {
-      "level": 2,
-      "parent": "auth",
-      "children": [
-        "auth > login > validation"
-      ],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > pythonparsing": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > htmlparsing": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > cssparsing": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > codeblockcapture": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "config": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > edgecases": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "test": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 3,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > groupingutils": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testhelpers": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 4,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > groupbyfunctionality": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > mergegroups": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > groupdefinition": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > groupmanager": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > hierarchyutils": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > parsehierarchy": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > enrichwithhierarchy": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > enrichgroupsbatch": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > buildhierarchytree": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > getancestorpaths": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > isdescendantof": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > getparent": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > getfunctionalitiesatlevel": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > isvalidhierarchy": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > formathierarchypath": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > gethierarchydepth": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > patternanalyzer": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > singleton": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > similarity": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > normalization": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > findsimilargroups": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > findmatchinggroup": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > suggesthierarchies": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > analyzepatterns": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > generatereport": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > hoverprovider": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > returnnull": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > hovercontent": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "databaseops": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "apilayer": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "logging > api",
-        "logging > core",
-        "logging > instance",
-        "logging > levels"
-      ],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "brandnewgroup": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > hierarchydisplay": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > hoverrange": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > longfilelists": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "utils": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "utils > helpers"
-      ],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > commentdetection": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > codegroupprovider": {
-      "level": 2,
-      "parent": "unittests",
-      "children": [
-        "unittests > codegroupprovider > dispose",
-        "unittests > codegroupprovider > eventemitter",
-        "unittests > codegroupprovider > groupmanagement",
-        "unittests > codegroupprovider > initialstate",
-        "unittests > codegroupprovider > isfavorite",
-        "unittests > codegroupprovider > processworkspace",
-        "unittests > codegroupprovider > retrieval"
-      ],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > codegroupprovider > initialstate": {
-      "level": 3,
-      "parent": "unittests > codegroupprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > codegroupprovider > groupmanagement": {
-      "level": 3,
-      "parent": "unittests > codegroupprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > codegroupprovider > retrieval": {
-      "level": 3,
-      "parent": "unittests > codegroupprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > codegroupprovider > isfavorite": {
-      "level": 3,
-      "parent": "unittests > codegroupprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > codegroupprovider > eventemitter": {
-      "level": 3,
-      "parent": "unittests > codegroupprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > codegroupprovider > processworkspace": {
-      "level": 3,
-      "parent": "unittests > codegroupprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > codegroupprovider > dispose": {
-      "level": 3,
-      "parent": "unittests > codegroupprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "models > tree items": {
-      "level": 2,
-      "parent": "models",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "models": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "models > tree items"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "ui > tree item > renderer": {
-      "level": 3,
-      "parent": "ui > tree item",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ui > tree item": {
-      "level": 2,
-      "parent": "ui",
-      "children": [
-        "ui > tree item > helpers",
-        "ui > tree item > renderer"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "ui > tree item > helpers": {
-      "level": 3,
-      "parent": "ui > tree item",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > tree provider > code groups": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "providers > persistence",
-        "providers > search",
-        "providers > tree provider"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "providers > tree provider": {
-      "level": 2,
-      "parent": "providers",
-      "children": [
-        "providers > tree provider > adapter",
-        "providers > tree provider > children",
-        "providers > tree provider > code groups",
-        "providers > tree provider > data retrieval",
-        "providers > tree provider > file groups",
-        "providers > tree provider > initialization",
-        "providers > tree provider > refresh",
-        "providers > tree provider > search",
-        "providers > tree provider > tree structure",
-        "providers > tree provider > utilities",
-        "providers > tree provider > view management"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "providers > tree provider > initialization": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > tree provider > view management": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > tree provider > utilities": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > persistence > load state": {
-      "level": 3,
-      "parent": "providers > persistence",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > persistence": {
-      "level": 2,
-      "parent": "providers",
-      "children": [
-        "providers > persistence > load state",
-        "providers > persistence > save state"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "providers > persistence > save state": {
-      "level": 3,
-      "parent": "providers > persistence",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > search > filter": {
-      "level": 3,
-      "parent": "providers > search",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > search": {
-      "level": 2,
-      "parent": "providers",
-      "children": [
-        "providers > search > filter",
-        "providers > search > matching",
-        "providers > search > query"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "providers > search > query": {
-      "level": 3,
-      "parent": "providers > search",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > search > matching": {
-      "level": 3,
-      "parent": "providers > search",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > tree provider > refresh": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > tree provider > adapter": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > tree provider > children": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "performance > cache": {
-      "level": 2,
-      "parent": "performance",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "performance": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "performance > cache"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "providers > tree provider > file groups": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > tree provider > search": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > tree provider > tree structure": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "providers > tree provider > data retrieval": {
-      "level": 3,
-      "parent": "providers > tree provider",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > levels": {
-      "level": 2,
-      "parent": "logging",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > core > logger": {
-      "level": 3,
-      "parent": "logging > core",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > core": {
-      "level": 2,
-      "parent": "logging",
-      "children": [
-        "logging > core > configuration",
-        "logging > core > errorhandling",
-        "logging > core > internal",
-        "logging > core > lifecycle",
-        "logging > core > logger",
-        "logging > core > shortcuts",
-        "logging > core > ui"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "logging > core > configuration": {
-      "level": 3,
-      "parent": "logging > core",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > core > shortcuts": {
-      "level": 3,
-      "parent": "logging > core",
-      "children": [],
-      "groupCount": 3,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > core > errorhandling": {
-      "level": 3,
-      "parent": "logging > core",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > core > internal": {
-      "level": 3,
-      "parent": "logging > core",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > core > ui": {
-      "level": 3,
-      "parent": "logging > core",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > core > lifecycle": {
-      "level": 3,
-      "parent": "logging > core",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > instance > singleton": {
-      "level": 3,
-      "parent": "logging > instance",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > instance": {
-      "level": 2,
-      "parent": "logging",
-      "children": [
-        "logging > instance > singleton"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "logging > api > exports": {
-      "level": 3,
-      "parent": "logging > api",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "logging > api": {
-      "level": 2,
-      "parent": "logging",
-      "children": [
-        "logging > api > exports"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "workspace > provider": {
-      "level": 2,
-      "parent": "workspace",
-      "children": [
-        "workspace > provider > lifecycle"
-      ],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "workspace > folders",
-        "workspace > group management",
-        "workspace > groupcode",
-        "workspace > initialization",
-        "workspace > provider",
-        "workspace > retrieval",
-        "workspace > scanning"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "workspace > provider > lifecycle": {
-      "level": 3,
-      "parent": "workspace > provider",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > initialization > loading": {
-      "level": 3,
-      "parent": "workspace > initialization",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > initialization": {
-      "level": 2,
-      "parent": "workspace",
-      "children": [
-        "workspace > initialization > loading",
-        "workspace > initialization > scanning"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "workspace > initialization > scanning": {
-      "level": 3,
-      "parent": "workspace > initialization",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "parsing > document scan": {
-      "level": 2,
-      "parent": "parsing",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "parsing": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "parsing > active document",
-        "parsing > document scan",
-        "parsing > file save handling",
-        "parsing > language parsers"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "parsing > active document": {
-      "level": 2,
-      "parent": "parsing",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "parsing > file save handling": {
-      "level": 2,
-      "parent": "parsing",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > group management > removal": {
-      "level": 3,
-      "parent": "workspace > group management",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > group management": {
-      "level": 2,
-      "parent": "workspace",
-      "children": [
-        "workspace > group management > addition",
-        "workspace > group management > clear",
-        "workspace > group management > recalculation",
-        "workspace > group management > removal"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "workspace > group management > recalculation": {
-      "level": 3,
-      "parent": "workspace > group management",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "io > ignore patterns > conversion": {
-      "level": 3,
-      "parent": "io > ignore patterns",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "io": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "io > ignore patterns"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "io > ignore patterns": {
-      "level": 2,
-      "parent": "io",
-      "children": [
-        "io > ignore patterns > conversion",
-        "io > ignore patterns > loading",
-        "io > ignore patterns > matching"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "io > ignore patterns > matching": {
-      "level": 3,
-      "parent": "io > ignore patterns",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "io > ignore patterns > loading": {
-      "level": 3,
-      "parent": "io > ignore patterns",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > scanning > fullscan": {
-      "level": 3,
-      "parent": "workspace > scanning",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > scanning": {
-      "level": 2,
-      "parent": "workspace",
-      "children": [
-        "workspace > scanning > external",
-        "workspace > scanning > fullscan"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "workspace > scanning > external": {
-      "level": 3,
-      "parent": "workspace > scanning",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "parsing > language parsers > python": {
-      "level": 3,
-      "parent": "parsing > language parsers",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "parsing > language parsers": {
-      "level": 2,
-      "parent": "parsing",
-      "children": [
-        "parsing > language parsers > python"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "persistence > storage > save": {
-      "level": 3,
-      "parent": "persistence > storage",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "persistence": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "persistence > favorites",
-        "persistence > storage"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "persistence > storage": {
-      "level": 2,
-      "parent": "persistence",
-      "children": [
-        "persistence > storage > save"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "workspace > group management > addition": {
-      "level": 3,
-      "parent": "workspace > group management",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > retrieval > functionalitygroups": {
-      "level": 3,
-      "parent": "workspace > retrieval",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > retrieval": {
-      "level": 2,
-      "parent": "workspace",
-      "children": [
-        "workspace > retrieval > allgroups",
-        "workspace > retrieval > byfunctionality",
-        "workspace > retrieval > favoritefunctionalities",
-        "workspace > retrieval > favorites",
-        "workspace > retrieval > favoritescheck",
-        "workspace > retrieval > functionalities",
-        "workspace > retrieval > functionalitygroups"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "workspace > retrieval > functionalities": {
-      "level": 3,
-      "parent": "workspace > retrieval",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > retrieval > allgroups": {
-      "level": 3,
-      "parent": "workspace > retrieval",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > retrieval > byfunctionality": {
-      "level": 3,
-      "parent": "workspace > retrieval",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ui > navigation > opengroup": {
-      "level": 3,
-      "parent": "ui > navigation",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ui > navigation": {
-      "level": 2,
-      "parent": "ui",
-      "children": [
-        "ui > navigation > functionalitieslist",
-        "ui > navigation > opengroup",
-        "ui > navigation > quickpickgroups"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "ui > navigation > quickpickgroups": {
-      "level": 3,
-      "parent": "ui > navigation",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ui > navigation > functionalitieslist": {
-      "level": 3,
-      "parent": "ui > navigation",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ui > statusbar": {
-      "level": 2,
-      "parent": "ui",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > group management > clear": {
-      "level": 3,
-      "parent": "workspace > group management",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "persistence > favorites > load": {
-      "level": 3,
-      "parent": "persistence > favorites",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "persistence > favorites": {
-      "level": 2,
-      "parent": "persistence",
-      "children": [
-        "persistence > favorites > load",
-        "persistence > favorites > save"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "persistence > favorites > save": {
-      "level": 3,
-      "parent": "persistence > favorites",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ui > favorites > toggle": {
-      "level": 3,
-      "parent": "ui > favorites",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "ui > favorites": {
-      "level": 2,
-      "parent": "ui",
-      "children": [
-        "ui > favorites > toggle"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "workspace > retrieval > favorites": {
-      "level": 3,
-      "parent": "workspace > retrieval",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > retrieval > favoritescheck": {
-      "level": 3,
-      "parent": "workspace > retrieval",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "workspace > retrieval > favoritefunctionalities": {
-      "level": 3,
-      "parent": "workspace > retrieval",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "hoverprovider": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "hoverprovider > commentdetection",
-        "hoverprovider > core",
-        "hoverprovider > lookup",
-        "hoverprovider > rendering",
-        "hoverprovider > setup"
-      ],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "hoverprovider > setup": {
-      "level": 2,
-      "parent": "hoverprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "hoverprovider > core": {
-      "level": 2,
-      "parent": "hoverprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "annotation": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "hoverprovider > lookup": {
-      "level": 2,
-      "parent": "hoverprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "hoverprovider > rendering": {
-      "level": 2,
-      "parent": "hoverprovider",
-      "children": [
-        "hoverprovider > rendering > helpers"
-      ],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "hoverprovider > rendering > helpers": {
-      "level": 3,
-      "parent": "hoverprovider > rendering",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "hoverprovider > commentdetection": {
-      "level": 2,
-      "parent": "hoverprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode": {
-      "level": 2,
-      "parent": "testmocks",
-      "children": [
-        "testmocks > vscode > chat",
-        "testmocks > vscode > classes",
-        "testmocks > vscode > commands",
-        "testmocks > vscode > entry",
-        "testmocks > vscode > enums",
-        "testmocks > vscode > env",
-        "testmocks > vscode > hover",
-        "testmocks > vscode > lm",
-        "testmocks > vscode > misc",
-        "testmocks > vscode > outputchannel",
-        "testmocks > vscode > statusbaritem",
-        "testmocks > vscode > textdocument",
-        "testmocks > vscode > uri",
-        "testmocks > vscode > window",
-        "testmocks > vscode > workspace"
-      ],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks": {
-      "level": 1,
-      "parent": null,
-      "children": [
-        "testmocks > vscode"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "testmocks > vscode > uri": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > textdocument": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > outputchannel": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > statusbaritem": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > window": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > workspace": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > env": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > commands": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > enums": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > classes": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > lm": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > chat": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > misc": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "testmocks > vscode > hover": {
-      "level": 3,
-      "parent": "testmocks > vscode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
     "caching > pattern analysis": {
       "level": 2,
       "parent": "caching",
@@ -3082,16 +1329,7 @@
         "ts"
       ]
     },
-    "name": {
-      "level": 1,
-      "parent": null,
-      "children": [],
-      "groupCount": 3,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "comment - match until": {
+    "completion": {
       "level": 1,
       "parent": null,
       "children": [],
@@ -3421,30 +1659,10 @@
       "parent": "settings",
       "children": [
         "settings > groupcode > convenience",
-        "settings > groupcode > defaults",
-        "settings > groupcode > management",
         "settings > groupcode > types"
       ],
       "groupCount": 0,
       "fileTypes": []
-    },
-    "settings > groupcode > defaults": {
-      "level": 3,
-      "parent": "settings > groupcode",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "settings > groupcode > management": {
-      "level": 3,
-      "parent": "settings > groupcode",
-      "children": [],
-      "groupCount": 2,
-      "fileTypes": [
-        "ts"
-      ]
     },
     "settings > groupcode > convenience": {
       "level": 3,
@@ -3472,6 +1690,1066 @@
       ],
       "groupCount": 0,
       "fileTypes": []
+    },
+    "logging > levels": {
+      "level": 2,
+      "parent": "logging",
+      "children": [],
+      "groupCount": 2,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "logging": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "logging > api",
+        "logging > core",
+        "logging > instance",
+        "logging > levels"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "logging > core > logger": {
+      "level": 3,
+      "parent": "logging > core",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "logging > core": {
+      "level": 2,
+      "parent": "logging",
+      "children": [
+        "logging > core > configuration",
+        "logging > core > errorhandling",
+        "logging > core > internal",
+        "logging > core > lifecycle",
+        "logging > core > logger",
+        "logging > core > shortcuts",
+        "logging > core > ui"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "logging > core > configuration": {
+      "level": 3,
+      "parent": "logging > core",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "logging > core > shortcuts": {
+      "level": 3,
+      "parent": "logging > core",
+      "children": [],
+      "groupCount": 3,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "logging > core > errorhandling": {
+      "level": 3,
+      "parent": "logging > core",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "logging > core > internal": {
+      "level": 3,
+      "parent": "logging > core",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "logging > core > ui": {
+      "level": 3,
+      "parent": "logging > core",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "logging > core > lifecycle": {
+      "level": 3,
+      "parent": "logging > core",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "logging > instance > singleton": {
+      "level": 3,
+      "parent": "logging > instance",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "logging > instance": {
+      "level": 2,
+      "parent": "logging",
+      "children": [
+        "logging > instance > singleton"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "logging > api > exports": {
+      "level": 3,
+      "parent": "logging > api",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "logging > api": {
+      "level": 2,
+      "parent": "logging",
+      "children": [
+        "logging > api > exports"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "extension > prompts > rating": {
+      "level": 3,
+      "parent": "extension > prompts",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "extension": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "extension > prompts"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "extension > prompts": {
+      "level": 2,
+      "parent": "extension",
+      "children": [
+        "extension > prompts > initialization",
+        "extension > prompts > rating"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "extension > prompts > initialization": {
+      "level": 3,
+      "parent": "extension > prompts",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "telemetry > usage > increment": {
+      "level": 3,
+      "parent": "telemetry > usage",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "telemetry": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "telemetry > usage"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "telemetry > usage": {
+      "level": 2,
+      "parent": "telemetry",
+      "children": [
+        "telemetry > usage > increment"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "ui > prompts > ratingdialog": {
+      "level": 3,
+      "parent": "ui > prompts",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ui > prompts": {
+      "level": 2,
+      "parent": "ui",
+      "children": [
+        "ui > prompts > ratingdialog"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "utilities > grouping > groupbyfunctionality": {
+      "level": 3,
+      "parent": "utilities > grouping",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "utilities > grouping": {
+      "level": 2,
+      "parent": "utilities",
+      "children": [
+        "utilities > grouping > groupbyfunctionality",
+        "utilities > grouping > mergegroups"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "utilities > grouping > mergegroups": {
+      "level": 3,
+      "parent": "utilities > grouping",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "utils > quickadd > core": {
+      "level": 3,
+      "parent": "utils > quickadd",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "utils": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "utils > quickadd"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "utils > quickadd": {
+      "level": 2,
+      "parent": "utils",
+      "children": [
+        "utils > quickadd > ai",
+        "utils > quickadd > core",
+        "utils > quickadd > main"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "utils > quickadd > ai": {
+      "level": 3,
+      "parent": "utils > quickadd",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "utils > quickadd > main": {
+      "level": 3,
+      "parent": "utils > quickadd",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "hoverprovider": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "hoverprovider > commentdetection",
+        "hoverprovider > core",
+        "hoverprovider > lookup",
+        "hoverprovider > rendering",
+        "hoverprovider > setup"
+      ],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "hoverprovider > setup": {
+      "level": 2,
+      "parent": "hoverprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "hoverprovider > core": {
+      "level": 2,
+      "parent": "hoverprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "annotation": {
+      "level": 1,
+      "parent": null,
+      "children": [],
+      "groupCount": 2,
+      "fileTypes": [
+        "html",
+        "ts"
+      ]
+    },
+    "token on this line": {
+      "level": 1,
+      "parent": null,
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "hoverprovider > lookup": {
+      "level": 2,
+      "parent": "hoverprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "hoverprovider > rendering": {
+      "level": 2,
+      "parent": "hoverprovider",
+      "children": [
+        "hoverprovider > rendering > helpers"
+      ],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "hoverprovider > rendering > helpers": {
+      "level": 3,
+      "parent": "hoverprovider > rendering",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "hoverprovider > commentdetection": {
+      "level": 2,
+      "parent": "hoverprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "integration > copilot > core": {
+      "level": 3,
+      "parent": "integration > copilot",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "integration > copilot": {
+      "level": 2,
+      "parent": "integration",
+      "children": [
+        "integration > copilot > core",
+        "integration > copilot > initialization"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "integration > copilot > initialization": {
+      "level": 3,
+      "parent": "integration > copilot",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "integration > availability > check": {
+      "level": 3,
+      "parent": "integration > availability",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "integration > availability": {
+      "level": 2,
+      "parent": "integration",
+      "children": [
+        "integration > availability > check",
+        "integration > availability > status"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "integration > availability > status": {
+      "level": 3,
+      "parent": "integration > availability",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ai > suggestions > groupname": {
+      "level": 3,
+      "parent": "ai > suggestions",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ai": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "ai > analysis",
+        "ai > explanation",
+        "ai > similarity",
+        "ai > suggestions"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "ai > suggestions": {
+      "level": 2,
+      "parent": "ai",
+      "children": [
+        "ai > suggestions > description",
+        "ai > suggestions > groupname"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "ai > suggestions > description": {
+      "level": 3,
+      "parent": "ai > suggestions",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ai > analysis > groupanalysis": {
+      "level": 3,
+      "parent": "ai > analysis",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ai > analysis": {
+      "level": 2,
+      "parent": "ai",
+      "children": [
+        "ai > analysis > groupanalysis"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "prompts > builders > groupname": {
+      "level": 3,
+      "parent": "prompts > builders",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "prompts": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "prompts > builders"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "prompts > builders": {
+      "level": 2,
+      "parent": "prompts",
+      "children": [
+        "prompts > builders > analysis",
+        "prompts > builders > description",
+        "prompts > builders > groupname",
+        "prompts > builders > similarity"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "prompts > builders > description": {
+      "level": 3,
+      "parent": "prompts > builders",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "prompts > builders > analysis": {
+      "level": 3,
+      "parent": "prompts > builders",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ai > similarity > check": {
+      "level": 3,
+      "parent": "ai > similarity",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ai > similarity": {
+      "level": 2,
+      "parent": "ai",
+      "children": [
+        "ai > similarity > check"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "prompts > builders > similarity": {
+      "level": 3,
+      "parent": "prompts > builders",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "utilities > normalization > groupname": {
+      "level": 3,
+      "parent": "utilities > normalization",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ai > explanation > codegroup": {
+      "level": 3,
+      "parent": "ai > explanation",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "ai > explanation": {
+      "level": 2,
+      "parent": "ai",
+      "children": [
+        "ai > explanation > codegroup"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "exports > singleton > instance": {
+      "level": 3,
+      "parent": "exports > singleton",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "exports": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "exports > singleton"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "exports > singleton": {
+      "level": 2,
+      "parent": "exports",
+      "children": [
+        "exports > singleton > instance"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "unittests > completionprovider": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [
+        "unittests > completionprovider > aftergroupkeyword",
+        "unittests > completionprovider > atsymbol",
+        "unittests > completionprovider > blockcommentboundary",
+        "unittests > completionprovider > commentdetection",
+        "unittests > completionprovider > loadlanguageconfig",
+        "unittests > completionprovider > noncomment"
+      ],
+      "groupCount": 2,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "unittests > analyzepatterns",
+        "unittests > buildhierarchytree",
+        "unittests > codeblockcapture",
+        "unittests > codegroupprovider",
+        "unittests > commentdetection",
+        "unittests > commentparser",
+        "unittests > completionprovider",
+        "unittests > cssparsing",
+        "unittests > edgecases",
+        "unittests > enrichgroupsbatch",
+        "unittests > enrichwithhierarchy",
+        "unittests > fileutils",
+        "unittests > findmatchinggroup",
+        "unittests > findsimilargroups",
+        "unittests > formathierarchypath",
+        "unittests > generatereport",
+        "unittests > getancestorpaths",
+        "unittests > getfilename",
+        "unittests > getfiletype",
+        "unittests > getfunctionalitiesatlevel",
+        "unittests > gethierarchydepth",
+        "unittests > getparent",
+        "unittests > globpattern",
+        "unittests > groupbyfunctionality",
+        "unittests > groupdefinition",
+        "unittests > groupingutils",
+        "unittests > groupmanager",
+        "unittests > hierarchicalparsing",
+        "unittests > hierarchydisplay",
+        "unittests > hierarchyutils",
+        "unittests > hovercontent",
+        "unittests > hoverprovider",
+        "unittests > hoverrange",
+        "unittests > htmlparsing",
+        "unittests > isdescendantof",
+        "unittests > issupportedfiletype",
+        "unittests > isvalidhierarchy",
+        "unittests > javascriptparsing",
+        "unittests > longfilelists",
+        "unittests > mergegroups",
+        "unittests > normalization",
+        "unittests > parsehierarchy",
+        "unittests > patternanalyzer",
+        "unittests > pythonparsing",
+        "unittests > rangestolinenumbers",
+        "unittests > returnnull",
+        "unittests > similarity",
+        "unittests > singleton",
+        "unittests > suggesthierarchies",
+        "unittests > supportedextensions"
+      ],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testsetup": {
+      "level": 1,
+      "parent": null,
+      "children": [],
+      "groupCount": 2,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > completionprovider > noncomment": {
+      "level": 3,
+      "parent": "unittests > completionprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > completionprovider > atsymbol": {
+      "level": 3,
+      "parent": "unittests > completionprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > completionprovider > aftergroupkeyword": {
+      "level": 3,
+      "parent": "unittests > completionprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > completionprovider > commentdetection": {
+      "level": 3,
+      "parent": "unittests > completionprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > completionprovider > loadlanguageconfig": {
+      "level": 3,
+      "parent": "unittests > completionprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > completionprovider > blockcommentboundary": {
+      "level": 3,
+      "parent": "unittests > completionprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > groupdefinition": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > groupmanager": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > hierarchyutils": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testhelpers": {
+      "level": 1,
+      "parent": null,
+      "children": [],
+      "groupCount": 4,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > parsehierarchy": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > enrichwithhierarchy": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > enrichgroupsbatch": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > buildhierarchytree": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > getancestorpaths": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > isdescendantof": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > getparent": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > getfunctionalitiesatlevel": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > isvalidhierarchy": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > formathierarchypath": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > gethierarchydepth": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > patternanalyzer": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > singleton": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > similarity": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > normalization": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > findsimilargroups": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > findmatchinggroup": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > suggesthierarchies": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > analyzepatterns": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > generatereport": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > codegroupprovider": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [
+        "unittests > codegroupprovider > dispose",
+        "unittests > codegroupprovider > eventemitter",
+        "unittests > codegroupprovider > groupmanagement",
+        "unittests > codegroupprovider > initialstate",
+        "unittests > codegroupprovider > isfavorite",
+        "unittests > codegroupprovider > processworkspace",
+        "unittests > codegroupprovider > retrieval"
+      ],
+      "groupCount": 2,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > codegroupprovider > initialstate": {
+      "level": 3,
+      "parent": "unittests > codegroupprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > codegroupprovider > groupmanagement": {
+      "level": 3,
+      "parent": "unittests > codegroupprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > codegroupprovider > retrieval": {
+      "level": 3,
+      "parent": "unittests > codegroupprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > codegroupprovider > isfavorite": {
+      "level": 3,
+      "parent": "unittests > codegroupprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > codegroupprovider > eventemitter": {
+      "level": 3,
+      "parent": "unittests > codegroupprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > codegroupprovider > processworkspace": {
+      "level": 3,
+      "parent": "unittests > codegroupprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > codegroupprovider > dispose": {
+      "level": 3,
+      "parent": "unittests > codegroupprovider",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
     },
     "unittests > fileutils": {
       "level": 2,
@@ -3536,184 +2814,542 @@
         "ts"
       ]
     },
-    "unittests > completionprovider": {
+    "unittests > hoverprovider": {
       "level": 2,
       "parent": "unittests",
-      "children": [
-        "unittests > completionprovider > aftergroupkeyword",
-        "unittests > completionprovider > atsymbol",
-        "unittests > completionprovider > blockcommentboundary",
-        "unittests > completionprovider > commentdetection",
-        "unittests > completionprovider > loadlanguageconfig",
-        "unittests > completionprovider > noncomment"
-      ],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > completionprovider > noncomment": {
-      "level": 3,
-      "parent": "unittests > completionprovider",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
         "ts"
       ]
     },
-    "unittests > completionprovider > atsymbol": {
-      "level": 3,
-      "parent": "unittests > completionprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > completionprovider > aftergroupkeyword": {
-      "level": 3,
-      "parent": "unittests > completionprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > completionprovider > commentdetection": {
-      "level": 3,
-      "parent": "unittests > completionprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > completionprovider > loadlanguageconfig": {
-      "level": 3,
-      "parent": "unittests > completionprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "unittests > completionprovider > blockcommentboundary": {
-      "level": 3,
-      "parent": "unittests > completionprovider",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "ts"
-      ]
-    },
-    "extension > core > initialization": {
-      "level": 3,
-      "parent": "extension > core",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "js"
-      ]
-    },
-    "extension > core": {
+    "unittests > returnnull": {
       "level": 2,
-      "parent": "extension",
-      "children": [
-        "extension > core > initialization"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "utils > helpers > string": {
-      "level": 3,
-      "parent": "utils > helpers",
+      "parent": "unittests",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
-        "js"
+        "ts"
       ]
     },
-    "utils > helpers": {
+    "unittests > hovercontent": {
       "level": 2,
-      "parent": "utils",
-      "children": [
-        "utils > helpers > string"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "ui > components > button": {
-      "level": 3,
-      "parent": "ui > components",
-      "children": [
-        "ui > components > button > events"
-      ],
+      "parent": "unittests",
+      "children": [],
       "groupCount": 1,
       "fileTypes": [
-        "js"
+        "ts"
       ]
     },
-    "ui > components": {
+    "unittests > hierarchydisplay": {
       "level": 2,
-      "parent": "ui",
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > hoverrange": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > longfilelists": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > commentdetection": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > commentparser": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > javascriptparsing": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > hierarchicalparsing": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > pythonparsing": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > htmlparsing": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > cssparsing": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > codeblockcapture": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > edgecases": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > groupingutils": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > groupbyfunctionality": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "unittests > mergegroups": {
+      "level": 2,
+      "parent": "unittests",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode": {
+      "level": 2,
+      "parent": "testmocks",
       "children": [
-        "ui > components > button"
+        "testmocks > vscode > chat",
+        "testmocks > vscode > classes",
+        "testmocks > vscode > commands",
+        "testmocks > vscode > enums",
+        "testmocks > vscode > env",
+        "testmocks > vscode > hover",
+        "testmocks > vscode > lm",
+        "testmocks > vscode > misc",
+        "testmocks > vscode > outputchannel",
+        "testmocks > vscode > statusbaritem",
+        "testmocks > vscode > textdocument",
+        "testmocks > vscode > uri",
+        "testmocks > vscode > window",
+        "testmocks > vscode > workspace"
       ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "ui > components > button > events": {
-      "level": 4,
-      "parent": "ui > components > button",
-      "children": [],
       "groupCount": 1,
       "fileTypes": [
-        "js"
+        "ts"
       ]
     },
-    "api > services > auth": {
-      "level": 3,
-      "parent": "api > services",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "js"
-      ]
-    },
-    "api": {
+    "testmocks": {
       "level": 1,
       "parent": null,
       "children": [
-        "api > services"
+        "testmocks > vscode"
       ],
       "groupCount": 0,
       "fileTypes": []
     },
-    "api > services": {
-      "level": 2,
-      "parent": "api",
-      "children": [
-        "api > services > auth"
-      ],
-      "groupCount": 0,
-      "fileTypes": []
-    },
-    "testsetup > moduleloader": {
-      "level": 2,
-      "parent": "testsetup",
-      "children": [],
-      "groupCount": 1,
-      "fileTypes": [
-        "js"
-      ]
-    },
-    "testmocks > vscode > entry": {
+    "testmocks > vscode > uri": {
       "level": 3,
       "parent": "testmocks > vscode",
       "children": [],
       "groupCount": 1,
       "fileTypes": [
-        "js"
+        "ts"
+      ]
+    },
+    "testmocks > vscode > textdocument": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > outputchannel": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > statusbaritem": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > window": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > workspace": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > env": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > commands": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > enums": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > classes": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > lm": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > chat": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > misc": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "testmocks > vscode > hover": {
+      "level": 3,
+      "parent": "testmocks > vscode",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "ts"
+      ]
+    },
+    "styles > base": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles": {
+      "level": 1,
+      "parent": null,
+      "children": [
+        "styles > base",
+        "styles > code",
+        "styles > components",
+        "styles > content",
+        "styles > divider",
+        "styles > header",
+        "styles > hero",
+        "styles > layout",
+        "styles > responsive",
+        "styles > sidebar",
+        "styles > toc",
+        "styles > tokens",
+        "styles > typography"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "styles > header": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > layout": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > sidebar": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > content": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > typography": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > code": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > components > callout": {
+      "level": 3,
+      "parent": "styles > components",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > components": {
+      "level": 2,
+      "parent": "styles",
+      "children": [
+        "styles > components > callout",
+        "styles > components > command list",
+        "styles > components > demo video",
+        "styles > components > documentation screenshots",
+        "styles > components > feature card",
+        "styles > components > kbd",
+        "styles > components > step",
+        "styles > components > table"
+      ],
+      "groupCount": 0,
+      "fileTypes": []
+    },
+    "styles > components > kbd": {
+      "level": 3,
+      "parent": "styles > components",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > components > table": {
+      "level": 3,
+      "parent": "styles > components",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > components > feature card": {
+      "level": 3,
+      "parent": "styles > components",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > components > step": {
+      "level": 3,
+      "parent": "styles > components",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > components > command list": {
+      "level": 3,
+      "parent": "styles > components",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > components > documentation screenshots": {
+      "level": 3,
+      "parent": "styles > components",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > components > demo video": {
+      "level": 3,
+      "parent": "styles > components",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > tokens": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > hero": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > toc": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > divider": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "styles > responsive": {
+      "level": 2,
+      "parent": "styles",
+      "children": [],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
       ]
     },
     "header": {
@@ -3737,6 +3373,17 @@
     "content": {
       "level": 1,
       "parent": null,
+      "children": [
+        "content > demo"
+      ],
+      "groupCount": 1,
+      "fileTypes": [
+        "html"
+      ]
+    },
+    "content > demo": {
+      "level": 2,
+      "parent": "content",
       "children": [],
       "groupCount": 1,
       "fileTypes": [

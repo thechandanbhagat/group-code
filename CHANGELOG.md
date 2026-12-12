@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-12
+
 ### Added
 
 - Bookmark source lines from the editor and navigate to them alongside `@group` comments. Bookmarks persist in `.groupcode/codegroups.json` across rescans and restarts and can be reattached or removed from either tree view.
+
+### Changed
+
+- Recommend sparse feature-level annotations and document reproducible ESLint and SQLFluff compatibility checks.
 
 ### Fixed
 

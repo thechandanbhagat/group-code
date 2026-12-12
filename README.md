@@ -11,6 +11,7 @@ This Visual Studio Code extension helps you navigate and organize your codebase 
 
 ## Features
 
+- **Source-Line Bookmarks**: Save navigation targets without adding comments, alongside annotation-based entries in both tree views
 - **Rename Code Groups**: Rename groups directly from the tree view with F2 keyboard shortcut
 - **Favorites System**: Mark important code groups as favorites with star icons for quick access
 - **User Profile Storage**: Personal preferences use VS Code extension storage, with existing profile preferences read during migration
@@ -427,7 +428,7 @@ Each workspace folder owns its `.groupcode/codegroups.json` and `functionalities
 
 Each bookmark stores a group name (`functionality`), a workspace-relative `filePath`, a stable `id`, the selected line’s text (`anchor`), and a one-based line hint (`lineNumbers`). Optional `before` and `after` text helps identify repeated lines. A language provider can also supply a qualified `symbol` when the cursor is on a declaration.
 
-Commit `.groupcode/codegroups.json` to share bookmarks with teammates. If your project ignores `.groupcode/`, update its ignore rules to include this file. Use a bookmark-aware version of Group Code throughout the team. Version 1.10.1 and earlier can overwrite bookmark entries when saving the index.
+Commit `.groupcode/codegroups.json` to share bookmarks with teammates. If your project ignores `.groupcode/`, update its ignore rules to include this file. Use Group Code 1.11.0 or newer throughout the team. Version 1.10.2 and earlier can overwrite bookmark entries when saving the index.
 
 Favorites, tree state, and model metadata use VS Code's extension storage on the active extension host. Existing `~/.groupcode/<workspace-hash>/` favorites and tree state remain readable during migration.
 

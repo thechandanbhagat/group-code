@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as path from 'path';
 import { generatePlan, applyGeneration } from './aiGeneration';
 import { checkCancellation, resolveModel, modelResponse } from './aiModels';
 
@@ -11,17 +12,23 @@ export class AICodeGroupTool implements vscode.LanguageModelTool<ToolInput> {
     async invoke(options: vscode.LanguageModelToolInvocationOptions<ToolInput>, token: vscode.CancellationToken): Promise<vscode.LanguageModelToolResult> {
         checkCancellation(token);
         const { action, code, filePath, language } = options.input;
-        const document = vscode.window.activeTextEditor?.document;
+        let document = filePath === undefined ? vscode.window.activeTextEditor?.document : undefined;
+        if (code === undefined && filePath !== undefined) {
+            if (!path.isAbsolute(filePath)) { throw new Error('Provide an absolute file path for the source document.'); }
+            document = await vscode.workspace.openTextDocument(vscode.Uri.file(filePath));
+        }
+        checkCancellation(token);
         const version = document?.version;
         const source = code ?? document?.getText();
         if (!source) { throw new Error('Open a source file or provide code to process'); }
-        const filename = filePath || document?.fileName || '';
+        const filename = document?.fileName || filePath || '';
         const languageId = language || document?.languageId || '';
         if (action === 'generate') {
             const plan = await generatePlan(source, languageId, filename, token, this.model);
             if (code === undefined && document && version !== undefined && plan.count) {
                 checkCancellation(token);
                 const choice = await vscode.window.showInformationMessage(`Add ${plan.count} code group annotations?`, 'Apply', 'Show Diff');
+                checkCancellation(token);
                 if (choice === 'Apply') { await applyGeneration(document, plan, version, token); }
                 else if (choice === 'Show Diff') {
                     const preview = await vscode.workspace.openTextDocument({ content: plan.generated, language: languageId });

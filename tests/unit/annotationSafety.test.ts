@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { applyOffsetEdits, editAnnotations, formatAnnotation, parseAnnotations, removalEdits } from '../../src/utils/annotations';
+import { applyOffsetEdits, editAnnotations, formatAnnotation, parseAnnotations, removalEdits, validateInsertions } from '../../src/utils/annotations';
 import { insertAnnotation, renameEdits } from '../../src/utils/annotationEdits';
 import { getLanguageConfig } from '../../src/utils/commentParser';
 import { MockTextDocument, workspace, Position } from '../mocks/vscode';
@@ -28,6 +28,28 @@ describe('Annotation source preservation (GC-002/003/006/013/014)', () => {
             ['cpp', 'auto text = R"tag(inner " // @group fake: text)tag";\n// @group real: code'],
             ['sh', 'cat <<EOF\n# @group fake: data\nEOF\n# @group real: code'],
         ]) { assert.deepStrictEqual(parseAnnotations(code, language).map(a => a.name), ['real']); }
+    });
+    it('preserves SQL dollar-quoted data while removing actual annotations', () => {
+        for (const delimiter of ['$$', '$Body_2$', '$\u03b1$']) {
+            const literal = `SELECT ${delimiter}\n-- @group sample: literal data\n/* @group block: literal data */\n'quoted' "$other$"\n${delimiter};\n`;
+            const source = literal + '-- @group actual: remove\nSELECT 1;\n';
+            const parsed = parseAnnotations(source, 'sql', 'query.sql');
+            assert.deepStrictEqual(parsed.map(annotation => annotation.name), ['actual']);
+            assert.strictEqual(applyOffsetEdits(source, removalEdits(source, parsed)), literal + 'SELECT 1;\n');
+        }
+    });
+    it('matches SQL dollar tags exactly and treats unfinished literals conservatively', () => {
+        const source = 'SELECT $Body$\n$body$\n-- @group literal: keep\n$Body$;\n-- @group actual: indexed';
+        assert.deepStrictEqual(parseAnnotations(source, 'sql').map(annotation => annotation.name), ['actual']);
+        const unfinished = 'SELECT $body$\n-- @group literal: keep\n';
+        assert.deepStrictEqual(parseAnnotations(unfinished, 'sql'), []);
+        const offset = unfinished.indexOf('--');
+        assert.throws(() => validateInsertions(unfinished, [{start: offset, end: offset, text: '-- @group new: text\n'}],
+            'sql', 'query.sql'), /inside a string/);
+    });
+    it('does not interpret SQL identifier dollars or positional parameters as string delimiters', () => {
+        const source = 'SELECT column$body$, $1;\n-- @group actual: indexed';
+        assert.deepStrictEqual(parseAnnotations(source, 'sql').map(annotation => annotation.name), ['actual']);
     });
     it('uses comment syntax appropriate to HTML script and style regions', () => {
         const source = '<!-- @group page: layout -->\n<script>\n// @group logic: run\nconst text = "// @group fake: text";\n</script>\n<style>/* @group style: colors */</style>';
@@ -76,6 +98,20 @@ describe('Annotation source preservation (GC-002/003/006/013/014)', () => {
             await insertAnnotation({document, selection: {start: new Position(0, 8), isEmpty: true}} as any, 'style', 'theme');
             assert.strictEqual(document.getText(), '  /* @group style: theme */\r\n  body { color: red; }\r\n');
         } finally { workspace.applyEdit = previous; }
+    });
+    it('allows Python comment backslashes and implicit continuations but not explicit continuations', () => {
+        const tag = '# @group total: calculate\n';
+        const continued = 'total = 1 + \\\n    2\n';
+        const offset = continued.indexOf('\n') + 1;
+        assert.throws(() => validateInsertions(continued, [{start: offset, end: offset, text: tag}], '', 'total.py'),
+            /line continuation/);
+        for (const source of ['# A comment ending in \\\nrun()\n', 'total = (\n    1 + 2\n)\n']) {
+            const start = source.indexOf('\n') + 1;
+            assert.strictEqual(validateInsertions(source, [{start, end: start, text: tag}], 'python', 'total.py'),
+                source.slice(0, start) + tag + source.slice(start));
+        }
+        assert.strictEqual(validateInsertions(continued, [{start: 0, end: 0, text: tag}], 'python', 'total.py'),
+            tag + continued);
     });
     it('surfaces rejected edits without mutating source', async () => {
         const document = new MockTextDocument('// @group a: text');

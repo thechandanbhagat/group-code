@@ -295,10 +295,10 @@ export const chat = {
 
 // @group TestMocks > VSCode > Misc : Other mock exports
 export class CancellationTokenSource {
-    private listeners = new Set<() => void>();
+    private listeners = new Set<(event: unknown) => unknown>();
     token = {
         isCancellationRequested: false,
-        onCancellationRequested: (listener: () => void) => {
+        onCancellationRequested: (listener: (event: unknown) => unknown) => {
             this.listeners.add(listener);
             return { dispose: () => { this.listeners.delete(listener); } };
         },
@@ -306,7 +306,7 @@ export class CancellationTokenSource {
     cancel(): void {
         if (this.token.isCancellationRequested) { return; }
         this.token.isCancellationRequested = true;
-        for (const listener of [...this.listeners]) { listener(); }
+        for (const listener of [...this.listeners]) { listener(undefined); }
     }
     dispose(): void { this.listeners.clear(); }
 }

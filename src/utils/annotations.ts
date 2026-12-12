@@ -54,6 +54,14 @@ function comments(text: string, language: LanguageInfo, base = 0): Comment[] {
                 continue;
             }
         }
+        if (language.name === 'SQL' && text[i] === '$' && (i === 0 || !/[\w$\u0080-\uFFFF]/.test(text[i - 1]))) {
+            const delimiter = text.slice(i).match(/^\$(?:[a-zA-Z_\u0080-\uFFFF][\w\u0080-\uFFFF]*)?\$/)?.[0];
+            if (delimiter) {
+                const end = text.indexOf(delimiter, i + delimiter.length);
+                i = end < 0 ? text.length : end + delimiter.length;
+                continue;
+            }
+        }
         if (['Shell/Bash', 'Ruby', 'PHP', 'Perl'].includes(language.name) && text.startsWith('<<', i)) {
             const heredoc = text.slice(i).match(/^<<<?[-~]?\s*['"]?([a-zA-Z_]\w*)['"]?/);
             if (heredoc) {
@@ -182,10 +190,21 @@ export function annotationLanguageAt(text: string, offset: number, languageId: s
 export function validateInsertions(code: string, edits: OffsetEdit[], language: string, filename: string): string {
     const generated = applyOffsetEdits(code, edits);
     const annotations = parseAnnotations(generated, language, filename);
+    const sourceLanguage = getLanguage(language, filename);
+    const pythonComments = sourceLanguage?.name === 'Python' ? comments(code, sourceLanguage) : undefined;
     let inserted = 0;
     for (const edit of [...edits].sort((a, b) => a.start - b.start)) {
+        if (pythonComments && edit.start > 0) {
+            const newline = code.lastIndexOf('\n', edit.start - 1);
+            const backslash = newline - (code[newline - 1] === '\r' ? 2 : 1);
+            // A new comment breaks an explicit logical line, but a backslash in a comment does not continue it.
+            if (code[backslash] === '\\' && !pythonComments.some(comment => comment.start <= backslash && backslash < comment.end)) {
+                throw new Error('An annotation would split a Python line continuation. Choose the first line of the statement instead.');
+            }
+        }
         const start = edit.start + inserted;
-        if (!annotations.some(annotation => annotation.commentStart >= start && annotation.commentEnd < start + edit.text.length)) {
+        const commentStart = start + edit.text.search(/\S/);
+        if (!annotations.some(annotation => annotation.commentStart === commentStart && annotation.commentEnd < start + edit.text.length)) {
             throw new Error('An annotation would be inserted inside a string, comment, or unsupported language context');
         }
         inserted += edit.text.length;

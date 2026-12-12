@@ -114,6 +114,27 @@ export async function run(): Promise<void> {
     await editAnnotations(js, renameEdits(js, 'auth', 'security'));
     assert.deepStrictEqual(parseAnnotations(js.getText(), 'javascript').map(a => a.name), ['security > login', 'security > login']);
 
+    const pythonSource = 'total = 1 + \\\n    2\n';
+    const pythonDocument = await vscode.workspace.openTextDocument({content: pythonSource, language: 'python'});
+    const pythonEditor = await vscode.window.showTextDocument(pythonDocument);
+    pythonEditor.selection = new vscode.Selection(1, 0, 1, 0);
+    await assert.rejects(insertAnnotation(pythonEditor, 'calculation', 'Total'), /line continuation/);
+    assert.strictEqual(pythonDocument.getText(), pythonSource);
+
+    const sqlLiteral = 'SELECT $body$\n-- @group billing: literal data\n$body$;\n';
+    const sqlDocument = await vscode.workspace.openTextDocument({
+        content: sqlLiteral + '-- @group billing: indexed\nSELECT 1;\n', language: 'sql'
+    });
+    await editAnnotations(sqlDocument, renameEdits(sqlDocument, 'billing', 'queries'));
+    assert.strictEqual(sqlDocument.getText(), sqlLiteral + '-- @group queries: indexed\nSELECT 1;\n');
+    assert.strictEqual(await removeAnnotations(sqlDocument), 1);
+    assert.strictEqual(sqlDocument.getText(), sqlLiteral + 'SELECT 1;\n');
+    const sqlEditor = await vscode.window.showTextDocument(sqlDocument);
+    sqlEditor.selection = new vscode.Selection(1, 0, 1, 0);
+    await assert.rejects(insertAnnotation(sqlEditor, 'query', 'Literal'), /inside a string/);
+    await assert.rejects(insertAnnotation(sqlEditor, 'query', 'Mention $body$ -- @group nested: marker'), /inside a string/);
+    assert.strictEqual(sqlDocument.getText(), sqlLiteral + 'SELECT 1;\n');
+
     const code = 'function run() {}';
     const aiDocument = await vscode.workspace.openTextDocument({content: code, language: 'javascript'});
     const plan = validateSuggestions(JSON.stringify({annotations: [{line: 1, anchor: code, name: 'run', description: 'entry'}]}), code, 'javascript', 'test.js');
@@ -134,5 +155,5 @@ export async function run(): Promise<void> {
     assert.strictEqual(Buffer.from(await vscode.workspace.fs.readFile(settings)).toString(), '{"autoScan":true,"custom":"preserve"}');
     assert.ok(await document.save());
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
-    console.log('Extension-host checks passed: packaged activation, commands/tool, startup indexing, bookmark rescan and navigation, incremental lifecycle, CSS add/remove, EOF hierarchy rename, stale/cancelled AI, settings preservation.');
+    console.log('Extension-host checks passed: packaged activation, commands/tool, startup indexing, bookmark rescan and navigation, incremental lifecycle, CSS add/remove, EOF hierarchy rename, Python continuation and SQL literal safety, stale/cancelled AI, settings preservation.');
 }

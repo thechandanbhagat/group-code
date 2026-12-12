@@ -407,13 +407,16 @@
               ]
             },
             "code": {
-              "type": "string"
+              "type": "string",
+              "description": "Optional source text to process in memory without editing a document."
             },
             "filePath": {
-              "type": "string"
+              "type": "string",
+              "description": "Absolute filesystem path on the workspace host. When code is omitted, read and optionally edit this document instead of the active editor. With code, use only as source context."
             },
             "language": {
-              "type": "string"
+              "type": "string",
+              "description": "Optional source language ID; otherwise infer from the target document or file path."
             }
           },
           "required": [

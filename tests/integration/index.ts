@@ -13,7 +13,8 @@ export async function run(): Promise<void> {
     assert.ok(vscode.lm.tools.some(tool => tool.name === 'groupcode_generate'), 'Tool contribution must register in the real host');
     assert.ok(provider.getFunctionalities().includes('initial'), 'Startup scan must index the temporary workspace');
     const commands = await vscode.commands.getCommands(true);
-    for (const name of ['groupCode.quickAddGroup', 'groupCode.removeAllGroups', 'groupCode.renameGroup', 'groupCode.rescanWorkspace']) {
+    for (const name of ['groupCode.quickAddGroup', 'groupCode.removeAllGroups', 'groupCode.renameGroup', 'groupCode.rescanWorkspace',
+        'groupCode.addBookmark', 'groupCode.reattachBookmark', 'groupCode.removeBookmark']) {
         assert.ok(commands.includes(name), `Missing command ${name}`);
     }
     const retry = async <T>(operation: () => Thenable<T>, stage: string): Promise<T> => {
@@ -47,6 +48,29 @@ export async function run(): Promise<void> {
     for (const name of ['sql', 'yaml', 'powershell', 'html', 'docker']) {
         assert.ok(provider.getFunctionalities().includes(name), `Packaged parser must support ${name}`);
     }
+
+    const bookmarkFile = vscode.Uri.joinPath(root, 'bookmark-target.sql');
+    const original = 'SELECT total\nFROM invoices;\n';
+    await writeFile(bookmarkFile, original);
+    const bookmarkDocument = await vscode.workspace.openTextDocument(bookmarkFile);
+    await provider.addBookmark(bookmarkDocument, 1, 'Billing > Invoices');
+    assert.strictEqual(bookmarkDocument.getText(), original);
+    assert.strictEqual(bookmarkDocument.isDirty, false, 'Creating a bookmark must leave the source untouched');
+
+    const leadingLines = '\n\n';
+    const shifted = new vscode.WorkspaceEdit();
+    shifted.insert(bookmarkFile, new vscode.Position(0, 0), leadingLines);
+    assert.ok(await vscode.workspace.applyEdit(shifted));
+    assert.ok(await bookmarkDocument.save());
+    await vscode.commands.executeCommand('groupCode.rescanWorkspace');
+    const bookmark = provider.getAllGroups().find(group => group.source === 'bookmark' && group.functionality === 'billing > invoices');
+    assert.ok(bookmark, 'Rescanning a comment-free file must preserve its bookmark');
+    await vscode.commands.executeCommand('groupCode.navigateToGroup', bookmark);
+    const target = vscode.window.activeTextEditor;
+    assert.strictEqual(target?.document.uri.toString(), bookmarkDocument.uri.toString());
+    assert.deepStrictEqual([target!.selection.active.line, target!.selection.active.character], [3, 0]);
+    assert.strictEqual(Buffer.from(await vscode.workspace.fs.readFile(bookmarkFile)).toString(), leadingLines + original);
+
     const watched = vscode.Uri.joinPath(root, 'lifecycle.js');
     await writeFile(watched, '// @group watched: created\nfunction watched() {}');
     // VS Code 1.99 does not raise watcher events for workspace.fs writes in its
@@ -110,5 +134,5 @@ export async function run(): Promise<void> {
     assert.strictEqual(Buffer.from(await vscode.workspace.fs.readFile(settings)).toString(), '{"autoScan":true,"custom":"preserve"}');
     assert.ok(await document.save());
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
-    console.log('Extension-host checks passed: packaged activation, commands/tool, startup indexing, incremental lifecycle, CSS add/remove, EOF hierarchy rename, stale/cancelled AI, settings preservation.');
+    console.log('Extension-host checks passed: packaged activation, commands/tool, startup indexing, bookmark rescan and navigation, incremental lifecycle, CSS add/remove, EOF hierarchy rename, stale/cancelled AI, settings preservation.');
 }

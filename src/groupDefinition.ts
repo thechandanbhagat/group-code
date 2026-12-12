@@ -13,6 +13,14 @@ export interface CodeGroup {
     description?: string;
     lineNumbers: number[];
     filePath: string;
+    source?: 'bookmark';       // Omitted on groups parsed from source comments
+    id?: string;
+    symbol?: string;
+    anchor?: string;
+    before?: string;
+    after?: string;
+    fingerprint?: string;
+    needsReattachment?: boolean; // Computed from the current source
     isFavorite?: boolean;      // Marks group as favorite
     // Hierarchical fields (computed, not stored in JSON)
     hierarchyPath?: string[];  // e.g., ["Auth", "Login", "Validation"]

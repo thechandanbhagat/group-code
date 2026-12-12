@@ -147,7 +147,17 @@ export async function activate(context: vscode.ExtensionContext) {
         })
     );
 
+    const bookmarkIndexRoot = (uri: vscode.Uri): vscode.WorkspaceFolder | undefined => {
+        if (!uri.path.endsWith('/.groupcode/codegroups.json')) { return; }
+        const root = vscode.workspace.getWorkspaceFolder(uri);
+        if (root && vscode.Uri.joinPath(root.uri, '.groupcode', 'codegroups.json').toString() === uri.toString()) {
+            return root;
+        }
+        return undefined;
+    };
     const scheduler = new DocumentScheduler<vscode.Uri>(async uri => {
+        const indexRoot = bookmarkIndexRoot(uri);
+        if (indexRoot) { await codeGroupProvider.reloadBookmarks(indexRoot); return; }
         const root = vscode.workspace.getWorkspaceFolder(uri);
         if (!root) { return; }
         const settings = await loadGroupCodeSettings(root.uri.fsPath);
@@ -163,30 +173,37 @@ export async function activate(context: vscode.ExtensionContext) {
     const schedule = (uri: vscode.Uri) => {
         if (uri.path.endsWith('/.gitignore') || uri.path.endsWith('/.groupcode/settings.json')) {
             void codeGroupProvider.processWorkspace().catch(error => logger.error('Could not rescan after configuration change', error));
-        } else if (isSupportedFileType(getFileType(uri.fsPath))) { scheduler.schedule(uri.toString(), uri); }
+        } else if (bookmarkIndexRoot(uri) || isSupportedFileType(getFileType(uri.fsPath))) { scheduler.schedule(uri.toString(), uri); }
     };
     context.subscriptions.push(scheduler, watcher,
         watcher.onDidCreate(schedule), watcher.onDidChange(schedule),
         watcher.onDidDelete(uri => {
+            if (bookmarkIndexRoot(uri)) { schedule(uri); return; }
             scheduler.cancel(uri.toString());
             void codeGroupProvider.removeFile(uri).catch(error => logger.error('Could not remove deleted file from index', error));
             if (uri.path.endsWith('/.gitignore')) { schedule(uri); }
         }),
         vscode.workspace.onDidChangeTextDocument(event => {
-            if (event.contentChanges.length && isSupportedFileType(getFileType(event.document.uri.fsPath))) {
+            if (event.contentChanges.length && !bookmarkIndexRoot(event.document.uri) && isSupportedFileType(getFileType(event.document.uri.fsPath))) {
                 scheduler.schedule(event.document.uri.toString(), event.document.uri);
             }
         }),
         vscode.workspace.onDidSaveTextDocument(document => schedule(document.uri)),
-        vscode.workspace.onDidRenameFiles(event => {
+        vscode.workspace.onDidRenameFiles(async event => {
             for (const file of event.files) {
                 scheduler.cancel(file.oldUri.toString());
-                void codeGroupProvider.removeFile(file.oldUri).then(() => codeGroupProvider.processWorkspace())
-                    .catch(error => logger.error('Could not refresh renamed files', error));
+                try {
+                    await codeGroupProvider.moveBookmarks(file.oldUri, file.newUri);
+                    await codeGroupProvider.removeFile(file.oldUri);
+                } catch (error) { logger.error('Could not refresh renamed file', error); }
             }
+            await codeGroupProvider.processWorkspace().catch(error => logger.error('Could not refresh renamed files', error));
         }),
-        vscode.workspace.onDidChangeWorkspaceFolders(() => {
-            void codeGroupProvider.processWorkspace().catch(error => logger.error('Could not refresh workspace roots', error));
+        vscode.workspace.onDidChangeWorkspaceFolders(async event => {
+            for (const folder of event.added) {
+                await codeGroupProvider.reloadBookmarks(folder).catch(error => logger.error('Could not load bookmarks', error));
+            }
+            await codeGroupProvider.processWorkspace().catch(error => logger.error('Could not refresh workspace roots', error));
         })
     );
 
@@ -238,14 +255,52 @@ export async function activate(context: vscode.ExtensionContext) {
                     update => progress.report({ message: scanProgressMessage(update) })); });
         }),
 
-        vscode.commands.registerCommand('groupCode.navigateToGroup', (group) => {
+        vscode.commands.registerCommand('groupCode.navigateToGroup', async (group) => {
             logger.info('Executing command: navigateToGroup');
-            codeGroupProvider.navigateToGroup(group);
+            await codeGroupProvider.navigateToGroup(group);
         }),
         
         vscode.commands.registerCommand('groupCode.addCodeGroupDialog', async () => {
             const editor = vscode.window.activeTextEditor;
             if (editor) { await QuickAddGroupUtility.addGroupManually(editor, codeGroupProvider, editor.document.getText(editor.selection)); }
+        }),
+
+        vscode.commands.registerCommand('groupCode.addBookmark', async () => {
+            const editor = vscode.window.activeTextEditor;
+            if (!editor || !vscode.workspace.getWorkspaceFolder(editor.document.uri)) {
+                vscode.window.showWarningMessage('Open a workspace file and place the cursor on the line to bookmark.');
+                return;
+            }
+            const { document } = editor;
+            const version = document.version;
+            const line = editor.selection.active.line;
+            const name = await QuickAddGroupUtility.pickGroupName(codeGroupProvider);
+            if (!name) { return; }
+            if (version !== document.version) {
+                vscode.window.showWarningMessage('The file changed while choosing the group. Select the line and add the bookmark again.');
+                return;
+            }
+            await codeGroupProvider.addBookmark(document, line, name);
+            vscode.window.setStatusBarMessage(`Bookmark saved in ${normalizeGroupName(name)}`, 3000);
+        }),
+
+        vscode.commands.registerCommand('groupCode.reattachBookmark', async (item?: CodeGroupTreeItem) => {
+            const bookmark = item?.codeGroup;
+            const editor = vscode.window.activeTextEditor;
+            if (bookmark?.source !== 'bookmark') { return; }
+            if (!editor || !vscode.workspace.getWorkspaceFolder(editor.document.uri)) {
+                vscode.window.showWarningMessage('Open the target workspace file and place the cursor on the new bookmark line.');
+                return;
+            }
+            await codeGroupProvider.reattachBookmark(bookmark, editor.document, editor.selection.active.line);
+            vscode.window.setStatusBarMessage(`Bookmark reattached in ${bookmark.functionality}`, 3000);
+        }),
+
+        vscode.commands.registerCommand('groupCode.removeBookmark', async (item?: CodeGroupTreeItem) => {
+            if (item?.codeGroup?.source === 'bookmark') {
+                await codeGroupProvider.removeBookmark(item.codeGroup);
+                vscode.window.setStatusBarMessage(`Bookmark removed from ${item.codeGroup.functionality}`, 3000);
+            }
         }),
 
         vscode.commands.registerCommand('groupCode.suggestGroupWithAI', async () => {
@@ -270,7 +325,8 @@ export async function activate(context: vscode.ExtensionContext) {
 
         // Remove All Group Comments
         vscode.commands.registerCommand('groupCode.removeAllGroups', async () => {
-            const files = [...new Set(codeGroupProvider.getAllGroups().map(group => group.filePath))];
+            const comments = codeGroupProvider.getAllGroups().filter(group => group.source !== 'bookmark');
+            const files = [...new Set(comments.map(group => group.filePath))];
             if (!files.length) { return; }
             const choice = await vscode.window.showWarningMessage('Remove all indexed @group annotations? Source code and settings will be preserved.', { modal: true }, 'Remove All');
             if (choice !== 'Remove All') { return; }
@@ -300,20 +356,25 @@ export async function activate(context: vscode.ExtensionContext) {
             }
             if (choice !== 'Convert') { return; }
             let count = 0;
+            let bookmarks = 0;
             let failed = 0;
+            const commentFiles = new Set(groups.filter(group => group.source !== 'bookmark').map(group => group.filePath));
             for (const file of new Set(groups.map(group => group.filePath))) {
                 try {
-                    const document = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
-                    const edits = analysis.hierarchies.flatMap(suggestion => renameEdits(document, suggestion.originalName, suggestion.suggestedName));
-                    await editAnnotations(document, edits);
-                    count += edits.length;
+                    const document = commentFiles.has(file) ? await vscode.workspace.openTextDocument(vscode.Uri.file(file)) : undefined;
+                    if (document) {
+                        const edits = analysis.hierarchies.flatMap(suggestion => renameEdits(document, suggestion.originalName, suggestion.suggestedName));
+                        await editAnnotations(document, edits);
+                        count += edits.length;
+                    }
                     for (const suggestion of analysis.hierarchies) {
                         await codeGroupProvider.renameFavorites(suggestion.originalName, suggestion.suggestedName, file);
+                        bookmarks += await codeGroupProvider.renameBookmarks(suggestion.originalName, suggestion.suggestedName, file);
                     }
-                    await codeGroupProvider.processFileOnSave(document);
+                    if (document) { await codeGroupProvider.processFileOnSave(document); }
                 } catch (error) { failed++; logger.error(`Could not convert ${file}`, error); }
             }
-            vscode.window.showInformationMessage(`Converted ${count} annotations; ${failed} file(s) failed. Save edited documents to keep changes.`);
+            vscode.window.showInformationMessage(`Converted ${count} annotations and ${bookmarks} bookmarks. ${failed} file(s) failed.${count ? ' Save the edited source files to keep annotation changes.' : ''}`);
         }),
 
         vscode.commands.registerCommand('groupCode.analyzePatterns', async () => {
@@ -521,18 +582,23 @@ export async function activate(context: vscode.ExtensionContext) {
             if (!newName) { return; }
             const groups = codeGroupProvider.getAllGroups().filter(group => renamedGroup(group.functionality, oldName, newName) !== group.functionality);
             let count = 0;
+            let bookmarks = 0;
             let failed = 0;
+            const commentFiles = new Set(groups.filter(group => group.source !== 'bookmark').map(group => group.filePath));
             for (const file of new Set(groups.map(group => group.filePath))) {
                 try {
-                    const document = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
-                    const edits = renameEdits(document, oldName, newName);
-                    await editAnnotations(document, edits);
+                    const document = commentFiles.has(file) ? await vscode.workspace.openTextDocument(vscode.Uri.file(file)) : undefined;
+                    if (document) {
+                        const edits = renameEdits(document, oldName, newName);
+                        await editAnnotations(document, edits);
+                        count += edits.length;
+                    }
                     await codeGroupProvider.renameFavorites(oldName, normalizeGroupName(newName), file);
-                    await codeGroupProvider.processFileOnSave(document);
-                    count += edits.length;
+                    bookmarks += await codeGroupProvider.renameBookmarks(oldName, normalizeGroupName(newName), file);
+                    if (document) { await codeGroupProvider.processFileOnSave(document); }
                 } catch (error) { failed++; logger.error(`Could not rename groups in ${file}`, error); }
             }
-            vscode.window.showInformationMessage(`Renamed ${count} annotations; ${failed} file(s) failed. Save edited documents to keep changes.`);
+            vscode.window.showInformationMessage(`Renamed ${count} annotations and ${bookmarks} bookmarks. ${failed} file(s) failed.${count ? ' Save the edited source files to keep annotation changes.' : ''}`);
         }),
 
         vscode.commands.registerCommand('groupCode.setPreferredModel', async () => {

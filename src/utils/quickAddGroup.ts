@@ -4,6 +4,7 @@ import { copilotIntegration } from './copilotIntegration';
 import logger from './logger';
 
 import { insertAnnotation } from './annotationEdits';
+import { validateGroupName } from './languageRegistry';
 import { functionalityIcon, parentGroupPaths, uiIcons } from './uiIcons';
 
 /**
@@ -12,6 +13,30 @@ import { functionalityIcon, parentGroupPaths, uiIcons } from './uiIcons';
  */
 export class QuickAddGroupUtility {
     
+    public static async pickGroupName(provider: CodeGroupProvider): Promise<string | undefined> {
+        const names = provider.getFunctionalities();
+        if (names.length) {
+            const parents = parentGroupPaths(names);
+            const options = [
+                { label: `$(${uiIcons.add}) Create New Group`, description: 'Enter a custom group name' },
+                { label: '', kind: vscode.QuickPickItemKind.Separator },
+                ...names.map(name => ({
+                    label: `$(${functionalityIcon(name, parents)}) ${name}`, description: 'Existing group', name
+                }))
+            ];
+            const selected = await vscode.window.showQuickPick(options, {
+                placeHolder: 'Select an existing group or create one', matchOnDescription: true
+            });
+            if (!selected) { return; }
+            if ('name' in selected) { return selected.name; }
+        }
+        return vscode.window.showInputBox({
+            prompt: 'Enter a group name. Use > to create a hierarchy.',
+            placeHolder: 'e.g., API > Authentication',
+            validateInput: validateGroupName
+        });
+    }
+
     public static async addGroupManually(
         editor: vscode.TextEditor,
         codeGroupProvider: CodeGroupProvider,
@@ -20,57 +45,7 @@ export class QuickAddGroupUtility {
         const version = editor.document.version;
         const line = editor.selection.start.line;
         try {
-            // Get existing functionalities for autocomplete
-            const existingGroups = codeGroupProvider.getFunctionalities();
-            const parents = parentGroupPaths(existingGroups);
-            
-            // Step 1: Select or create group name
-            let groupName: string | undefined;
-            
-            if (existingGroups.length > 0) {
-                const options = [
-                    { label: `$(${uiIcons.add}) Create New Group`, description: 'Enter a custom group name', value: '__NEW__' },
-                    { label: '', kind: vscode.QuickPickItemKind.Separator },
-                    ...existingGroups.map(g => ({ label: `$(${functionalityIcon(g, parents)}) ${g}`, description: 'Existing group', value: g }))
-                ];
-                
-                const selected = await vscode.window.showQuickPick(options, {
-                    placeHolder: 'Select existing group or create new',
-                    matchOnDescription: true
-                });
-                
-                if (!selected) {
-                    logger.info('User cancelled group selection');
-                    return;
-                }
-                
-                if (selected.value === '__NEW__') {
-                    groupName = await vscode.window.showInputBox({
-                        prompt: 'Enter group name (supports hierarchy: Parent > Child)',
-                        placeHolder: 'e.g., API > Authentication or Utils',
-                        validateInput: (value) => {
-                            if (!value || value.trim().length === 0) {
-                                return 'Group name cannot be empty';
-                            }
-                            return null;
-                        }
-                    });
-                } else {
-                    groupName = selected.value;
-                }
-            } else {
-                groupName = await vscode.window.showInputBox({
-                    prompt: 'Enter group name (supports hierarchy: Parent > Child)',
-                    placeHolder: 'e.g., API > Authentication or Utils',
-                    validateInput: (value) => {
-                        if (!value || value.trim().length === 0) {
-                            return 'Group name cannot be empty';
-                        }
-                        return null;
-                    }
-                });
-            }
-            
+            const groupName = await QuickAddGroupUtility.pickGroupName(codeGroupProvider);
             if (!groupName) {
                 logger.info('User cancelled group name input');
                 return;

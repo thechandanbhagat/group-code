@@ -2,6 +2,7 @@ import * as assert from 'assert';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import type { TextDocument, WorkspaceFolder } from 'vscode';
 import { CodeGroupProvider } from '../../src/codeGroupProvider';
 import { CodeGroupTreeItem, CodeGroupTreeProvider } from '../../src/codeGroupTreeProvider';
 import { FileSelection, relativeUriPath } from '../../src/utils/fileSelection';
@@ -155,6 +156,130 @@ describe('Workspace reliability (GC-007–012/017/019)', () => {
         await provider.saveGroups(undefined, true);
         assert.strictEqual(await fs.promises.readFile(path.join(root, '.groupcode/settings.json'), 'utf8'), settings);
         assert.strictEqual(await fs.promises.readFile(path.join(root, '.groupcode/notes.txt'), 'utf8'), 'keep');
+    });
+    it('bookmark sources and comment groups coexist through live refresh, rescan and restart', async () => {
+        const plain = 'prepare();\r\npay();\r\n';
+        const mixed = '// @group checkout > tax: calculate tax\napplyTax();\nsubmit();\n';
+        const plainUri = await write('src/plain.js', plain);
+        const mixedUri = await write('src/mixed.js', mixed);
+        await provider.initialize();
+        const plainDoc = await workspace.openTextDocument(plainUri) as unknown as TextDocument;
+        const mixedDoc = await workspace.openTextDocument(mixedUri) as unknown as TextDocument;
+        await provider.addBookmark(plainDoc, 1, 'checkout > payment');
+        await provider.addBookmark(mixedDoc, 2, 'checkout > submit');
+        await provider.processFileOnSave(plainDoc);
+        await provider.processFileOnSave(mixedDoc);
+        await provider.processWorkspace();
+        await provider.saveGroups(undefined, true);
+
+        function entries() {
+            return provider.getAllGroups().map(group =>
+                [group.functionality, group.source || 'comment', path.basename(group.filePath), group.lineNumbers[0]]).sort();
+        }
+        const expected = [
+            ['checkout > payment', 'bookmark', 'plain.js', 2],
+            ['checkout > submit', 'bookmark', 'mixed.js', 3],
+            ['checkout > tax', 'comment', 'mixed.js', 1],
+        ];
+        assert.deepStrictEqual(entries(), expected);
+        const stored = JSON.parse(await fs.promises.readFile(path.join(root, '.groupcode/codegroups.json'), 'utf8'));
+        const payment = stored.js.find((group: { functionality: string }) => group.functionality === 'checkout > payment');
+        assert.strictEqual(payment.source, 'bookmark');
+        assert.strictEqual(payment.filePath, 'src/plain.js');
+        assert.strictEqual(payment.lineNumbers, '2');
+        assert.strictEqual(payment.anchor, 'pay();');
+        assert.ok(payment.id);
+        provider.dispose();
+        provider = new CodeGroupProvider();
+        await provider.initialize();
+        assert.deepStrictEqual(entries(), expected);
+        assert.strictEqual(provider.getAllGroups().find(group => group.id === payment.id)?.functionality, 'checkout > payment');
+        assert.strictEqual(await fs.promises.readFile(plainUri.fsPath, 'utf8'), plain);
+        assert.strictEqual(await fs.promises.readFile(mixedUri.fsPath, 'utf8'), mixed);
+    });
+    it('deduplicates a moved bookmark while allowing another block at its former line', async () => {
+        const original = 'prepareOriginal();\nrun();\nfinishOriginal();';
+        const uri = await write('blocks.js', original);
+        const document = await workspace.openTextDocument(uri);
+        const target = document as unknown as TextDocument;
+        await provider.addBookmark(target, 1, 'workflow');
+        const id = provider.getAllGroups()[0].id;
+        const otherBlock = 'prepareOther();\nrun();\nfinishOther();\n';
+        document.setText(otherBlock + original);
+
+        await provider.addBookmark(target, 4, 'workflow');
+        assert.deepStrictEqual(provider.getAllGroups().map(group => group.id), [id]);
+        await provider.addBookmark(target, 1, 'workflow');
+        const bookmarks = provider.getAllGroups();
+        assert.deepStrictEqual(bookmarks.map(group => group.before).sort(), ['prepareOriginal();', 'prepareOther();']);
+        assert.strictEqual(new Set(bookmarks.map(group => group.id)).size, 2);
+    });
+    it('restores bookmarks on reload and restart in a remote workspace', async () => {
+        const remote = Uri.file(root).with({scheme: 'vscode-remote', authority: 'ssh-remote+test'});
+        const folder = {uri: remote, name: 'remote', index: 0};
+        workspace.workspaceFolders = [folder];
+        const originalLookup = workspace.getWorkspaceFolder;
+        workspace.getWorkspaceFolder = uri => workspace.workspaceFolders.filter(candidate =>
+            uri.scheme === candidate.uri.scheme && uri.authority === candidate.uri.authority &&
+            uri.path.startsWith(candidate.uri.path + '/'))[0];
+        try {
+            await saveGroupCodeSettings(root, {autoScan: false});
+            const uri = await write('remote.js', 'run();');
+            const doc = await workspace.openTextDocument(uri);
+            Object.defineProperty(doc, 'uri', {value: Uri.joinPath(remote, 'remote.js')});
+            await provider.addBookmark(doc as unknown as TextDocument, 0, 'remote calls');
+            const expected = [{id: provider.getAllGroups()[0].id, file: uri.fsPath, name: 'remote calls'}];
+            const restored = () => provider.getAllGroups().map(group => ({id: group.id, file: group.filePath, name: group.functionality}));
+
+            provider.dispose();
+            provider = new CodeGroupProvider();
+            await provider.reloadBookmarks(folder as unknown as WorkspaceFolder);
+            assert.deepStrictEqual(restored(), expected);
+            provider.dispose();
+            provider = new CodeGroupProvider();
+            await provider.initialize();
+            assert.deepStrictEqual(restored(), expected);
+        } finally { workspace.getWorkspaceFolder = originalLookup; }
+    });
+    it('bookmark reattachment and removal persist and leave a comment in the same group intact', async () => {
+        const content = '// @group audit: check\nprepare();\nreview();\n';
+        const uri = await write('audit.js', content);
+        await provider.initialize();
+        const document = await workspace.openTextDocument(uri) as unknown as TextDocument;
+        await provider.addBookmark(document, 1, 'audit');
+        const bookmark = provider.getAllGroups().find(group => group.source === 'bookmark')!;
+        await provider.reattachBookmark(bookmark, document, 2);
+        await provider.saveGroups(undefined, true);
+        provider.dispose();
+        provider = new CodeGroupProvider();
+        await provider.initialize();
+        const restored = provider.getAllGroups().find(group => group.source === 'bookmark')!;
+        assert.strictEqual(restored.id, bookmark.id);
+        assert.strictEqual(restored.anchor, 'review();');
+        assert.deepStrictEqual(restored.lineNumbers, [3]);
+        await provider.removeBookmark(restored);
+        await provider.processWorkspace();
+        await provider.saveGroups(undefined, true);
+        provider.dispose();
+        provider = new CodeGroupProvider();
+        await provider.initialize();
+        const remaining = provider.getAllGroups();
+        assert.strictEqual(remaining.length, 1);
+        assert.strictEqual(remaining[0].functionality, 'audit');
+        assert.strictEqual(remaining[0].source, undefined);
+        assert.strictEqual(await fs.promises.readFile(uri.fsPath, 'utf8'), content);
+    });
+    it('bookmark edits made on disk survive a pending scan write and reload', async () => {
+        await write('code.js', '// @group logs: report\nreport();');
+        await provider.initialize();
+        await write('.groupcode/codegroups.json', JSON.stringify({ js: [{
+            id: 'from-teammate', source: 'bookmark', functionality: 'trace', filePath: 'code.js',
+            anchor: 'report();', lineNumbers: '2'
+        }] }));
+        await provider.saveGroups(undefined, true);
+        await provider.reloadBookmarks(workspace.workspaceFolders[0] as unknown as WorkspaceFolder);
+        assert.deepStrictEqual(provider.getFunctionalities().sort(), ['logs', 'trace']);
+        assert.strictEqual(provider.getAllGroups().find(group => group.source === 'bookmark')?.id, 'from-teammate');
     });
     it('persists favorites and migrates their identity when a parent is renamed', async () => {
         const uri = await write('a.js', '// @group auth > login: first');

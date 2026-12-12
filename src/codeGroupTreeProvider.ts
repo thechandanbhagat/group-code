@@ -77,6 +77,15 @@ export class CodeGroupTreeItem extends vscode.TreeItem {
                     // Use real file path for proper icon
                     this.resourceUri = vscode.Uri.file(codeGroup.filePath);
                     this.iconPath = vscode.ThemeIcon.File;
+                    if (codeGroup.source === 'bookmark') {
+                        if (codeGroup.id) { this.id = JSON.stringify(['bookmark', codeGroup.filePath, codeGroup.id]); }
+                        this.contextValue = 'groupCodeBookmark';
+                        this.iconPath = new vscode.ThemeIcon(codeGroup.needsReattachment ? 'warning' : 'bookmark');
+                        this.description = codeGroup.needsReattachment ? 'Needs reattachment' : codeGroup.symbol || codeGroup.anchor;
+                        this.tooltip = codeGroup.needsReattachment
+                            ? `Bookmark for ${codeGroup.functionality}. Place the cursor at its new location and choose Reattach Bookmark to Current Line.`
+                            : `Bookmark for ${codeGroup.functionality} in ${fileName} (line ${lineNumber})`;
+                    }
                     
                     // Make code groups clickable to navigate to them
                     this.command = {

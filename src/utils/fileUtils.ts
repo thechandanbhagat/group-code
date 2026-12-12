@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as os from 'os';
 import * as crypto from 'crypto';
 import { CodeGroup } from '../groupDefinition';
-import { enrichWithHierarchy } from './hierarchyUtils';
+import { enrichWithHierarchy, parseHierarchy } from './hierarchyUtils';
 import { logger } from './logger';
 import { fileType, languageConfig } from './languageRegistry';
 
@@ -409,51 +409,207 @@ export async function ensureGroupCodeDir(workspacePath: string): Promise<string>
     return groupCodeDir;
 }
 
+type StoredGroup = Pick<CodeGroup, 'functionality' | 'description' | 'filePath' | 'source' | 'id' | 'anchor' | 'symbol' | 'before' | 'after' | 'fingerprint'> & {
+    lineNumbers?: string | number[];
+};
+
+function isStoredGroup(value: unknown): value is StoredGroup {
+    if (!value || typeof value !== 'object') { return false; }
+    const group = value as Record<string, unknown>;
+    return typeof group.functionality === 'string' && !!group.functionality &&
+        typeof group.filePath === 'string' && !!group.filePath &&
+        (group.description === undefined || typeof group.description === 'string') &&
+        (group.lineNumbers === undefined || typeof group.lineNumbers === 'string' || Array.isArray(group.lineNumbers));
+}
+
+async function readGroupFile(filePath: string): Promise<string | null> {
+    try { return await readFile(filePath); }
+    catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') { return null; }
+        throw error;
+    }
+}
+
+function parseGroupFile(contents: string): Map<string, StoredGroup[]> {
+    const value: unknown = JSON.parse(contents);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        throw new Error('Expected codegroups.json to contain groups by file type.');
+    }
+    const fileTypes = new Map<string, StoredGroup[]>();
+    const bookmarkIds = new Set<string>();
+    for (const [type, entries] of Object.entries(value)) {
+        if (!Array.isArray(entries)) { throw new Error(`Expected an array for "${type}" in codegroups.json.`); }
+        const groups: StoredGroup[] = [];
+        for (const entry of entries) {
+            if (entry?.source === 'bookmark') {
+                if (!isStoredGroup(entry) || (['id', 'symbol', 'anchor', 'before', 'after', 'fingerprint'] as const).some(key =>
+                    entry[key] !== undefined && typeof entry[key] !== 'string')) {
+                    throw new Error(`Invalid bookmark in "${type}" in codegroups.json.`);
+                }
+                // Give hand-authored entries repeatable identities until their first save persists the ID.
+                if (!entry.id) {
+                    const identity = [entry.filePath, entry.functionality, entry.symbol, entry.anchor, entry.before, entry.after, entry.lineNumbers];
+                    entry.id = crypto.createHash('sha256').update(JSON.stringify(identity)).digest('hex');
+                }
+                if (bookmarkIds.has(entry.id)) { throw new Error(`Duplicate bookmark ID "${entry.id}" in codegroups.json.`); }
+                bookmarkIds.add(entry.id);
+            }
+            if (isStoredGroup(entry)) { groups.push(entry); }
+        }
+        fileTypes.set(type, groups);
+    }
+    return fileTypes;
+}
+
+function fromStoredGroup(workspacePath: string, stored: StoredGroup): CodeGroup {
+    const group: CodeGroup = {
+        functionality: stored.functionality,
+        description: stored.description,
+        filePath: path.resolve(workspacePath, stored.filePath),
+        lineNumbers: typeof stored.lineNumbers === 'string' ? rangesToLineNumbers(stored.lineNumbers) :
+            (stored.lineNumbers || []).filter(line => typeof line === 'number'),
+        isFavorite: false
+    };
+    if (stored.source === 'bookmark') {
+        const { source, id, anchor, symbol, before, after, fingerprint } = stored;
+        Object.assign(group, { source, id, anchor, symbol, before, after, fingerprint });
+    }
+    return group.functionality.includes('>') ? enrichWithHierarchy(group) : group;
+}
+
+function toStoredGroup(workspacePath: string, group: CodeGroup): StoredGroup {
+    const stored: StoredGroup = {
+        functionality: group.functionality,
+        description: group.description,
+        filePath: path.relative(workspacePath, group.filePath).split(path.sep).join('/'),
+        lineNumbers: lineNumbersToRanges(group.lineNumbers)
+    };
+    if (group.source === 'bookmark') {
+        const { source, id, anchor, symbol, before, after, fingerprint } = group;
+        Object.assign(stored, { source, id, anchor, symbol, before, after, fingerprint });
+    }
+    return stored;
+}
+
+type BookmarkChanges = ReadonlyMap<string, CodeGroup | null>;
+export type BookmarkEdit = (current: ReadonlyMap<string, CodeGroup>) => BookmarkChanges;
+
+// Publishing a nonempty directory by rename elects exactly one writer. Each owner gets a unique
+// marker, so competing recoveries cannot delete a successor's marker. Empty directories are free.
+async function releaseGroupLock(directory: string, marker?: string): Promise<void> {
+    if (marker) {
+        await fs.promises.unlink(path.join(directory, marker)).catch(error => {
+            if (error.code !== 'ENOENT') { throw error; }
+        });
+    }
+    await fs.promises.rmdir(directory).catch(error => {
+        if (!['EEXIST', 'ENOTEMPTY', 'ENOENT'].includes(error.code)) { throw error; }
+    });
+}
+
+async function acquireGroupLock(index: string): Promise<() => Promise<void>> {
+    const lock = index + '.lock';
+    const prepared = await fs.promises.mkdtemp(lock + '-');
+    const host = crypto.createHash('sha256').update(os.hostname()).digest('hex').slice(0, 16);
+    const marker = `${host}.${process.pid}.${crypto.randomUUID()}`;
+    try {
+        await fs.promises.writeFile(path.join(prepared, marker), '');
+        const deadline = Date.now() + 5000;
+        while (true) {
+            try {
+                await fs.promises.rename(prepared, lock);
+                return () => releaseGroupLock(lock, marker);
+            } catch (error) {
+                if (!['EEXIST', 'ENOTEMPTY', 'EPERM', 'EACCES'].includes((error as NodeJS.ErrnoException).code || '')) { throw error; }
+            }
+
+            const owners = await fs.promises.readdir(lock).catch((error): string[] => {
+                if (error.code !== 'ENOENT') { throw error; }
+                return [];
+            });
+            if (!owners.length) { await releaseGroupLock(lock); }
+            for (const owner of owners) {
+                const [machine, pid] = owner.split('.');
+                if (machine !== host || !/^[1-9]\d*$/.test(pid)) { continue; }
+                try { process.kill(Number(pid), 0); }
+                catch (error) {
+                    if ((error as NodeJS.ErrnoException).code === 'ESRCH') { await releaseGroupLock(lock, owner); }
+                }
+            }
+            if (Date.now() >= deadline) { throw new Error(`Another writer holds ${lock}. Retry saving the bookmarks.`); }
+            await new Promise(resolve => setTimeout(resolve, 30));
+        }
+    } catch (error) {
+        await fs.promises.rm(prepared, { recursive: true, force: true });
+        throw error;
+    }
+}
+
 // @group Workspace > GroupCode > Persistence: Serialize and save code groups and functionalities metadata
 /**
  * Saves code groups to a JSON file in the .groupcode directory
  */
 export async function saveCodeGroups(
-    workspacePath: string, 
-    fileTypeGroups: Map<string, CodeGroup[]>
-): Promise<void> {
+    workspacePath: string,
+    fileTypeGroups: Map<string, CodeGroup[]>,
+    edits?: BookmarkChanges | BookmarkEdit
+): Promise<CodeGroup[]> {
     if (!workspacePath || typeof workspacePath !== 'string') {
         throw new Error("Invalid workspace path");
     }
 
+    const groupCodeDir = await ensureGroupCodeDir(workspacePath);
+    const groupsFilePath = path.join(groupCodeDir, 'codegroups.json');
+    const release = await acquireGroupLock(groupsFilePath);
     try {
-        const groupCodeDir = await ensureGroupCodeDir(workspacePath);
-        const groupsFilePath = path.join(groupCodeDir, 'codegroups.json');
-
-        // Convert Map to serializable object with relative paths and compact line ranges
-        const serializableGroups: { [key: string]: any[] } = {};
-        fileTypeGroups.forEach((groups, fileType) => {
-            if (fileType && Array.isArray(groups)) {
-                const filteredGroups = groups.filter(group => 
-                    group && group.functionality && group.filePath
-                );
-                
-                // Convert absolute paths to relative paths and line numbers to compact ranges
-                // Exclude computed hierarchy fields AND favorites (they'll be stored in user profile)
-                const groupsWithRelativePaths = filteredGroups.map(group => {
-                    const result: any = {
-                        functionality: group.functionality,
-                        description: group.description,
-                        filePath: path.relative(workspacePath, group.filePath).replace(/\\/g, '/'),
-                        lineNumbers: lineNumbersToRanges(group.lineNumbers)
-                        // Note: hierarchyPath, level, parent, leaf are NOT saved - they're computed on load
-                        // Note: isFavorite is NOT saved here - it's stored in user profile (~/.groupcode/)
-                    };
-
-                    return result;
-                });
-                
-                serializableGroups[fileType] = groupsWithRelativePaths;
+        const previous = await readGroupFile(groupsFilePath);
+        const existing = previous === null ? new Map<string, StoredGroup[]>() : parseGroupFile(previous);
+        const current = new Map<string, CodeGroup>();
+        if (typeof edits === 'function') {
+            for (const groups of existing.values()) {
+                for (const group of groups) {
+                    if (group.source === 'bookmark') { current.set(group.id!, fromStoredGroup(workspacePath, group)); }
+                }
             }
-        });
-        
-        await writeFile(groupsFilePath, JSON.stringify(serializableGroups, null, 2));
-        
+        }
+        const bookmarkChanges: BookmarkChanges = typeof edits === 'function' ? edits(current) : edits ?? new Map();
+        if (typeof edits === 'function' && !bookmarkChanges.size) { return [...current.values()]; }
+        // Only comment entries are disposable. Merge intentional bookmark changes onto the latest file.
+        const stored = new Map<string, StoredGroup[]>();
+        if (edits && previous !== null) {
+            for (const [type, groups] of existing) {
+                const comments = groups.filter(group => group.source !== 'bookmark');
+                if (comments.length) { stored.set(type, comments); }
+            }
+        } else {
+            for (const [type, groups] of fileTypeGroups) {
+                const comments = groups.filter(group => group?.functionality && group.filePath && group.source !== 'bookmark');
+                if (type && comments.length) { stored.set(type, comments.map(group => toStoredGroup(workspacePath, group))); }
+            }
+        }
+
+        const appendBookmark = (type: string, entry: StoredGroup) => {
+            let bucket = stored.get(type);
+            if (!bucket) { bucket = []; stored.set(type, bucket); }
+            bucket.push(entry);
+        };
+        for (const [type, entries] of existing) {
+            for (const entry of entries) {
+                if (entry.source === 'bookmark' && !bookmarkChanges.has(entry.id!)) {
+                    appendBookmark(type, entry);
+                }
+            }
+        }
+        for (const [id, group] of bookmarkChanges) {
+            if (group) {
+                if (group.source !== 'bookmark' || !id || id !== group.id) { throw new Error('Invalid bookmark change.'); }
+                appendBookmark(getFileType(group.filePath) || 'plaintext', toStoredGroup(workspacePath, group));
+            }
+        }
+
+        const contents = JSON.stringify(Object.fromEntries(stored), null, 2);
+        if (contents !== previous) { await writeFile(groupsFilePath, contents); }
+
         // Save functionalities index with hierarchical structure
         const functionalitiesMap = new Map<string, {
             fullPath: string;
@@ -465,11 +621,11 @@ export async function saveCodeGroups(
         }>();
         
         // Build functionality metadata
-        fileTypeGroups.forEach((groups, fileType) => {
+        stored.forEach((groups, fileType) => {
             if (Array.isArray(groups)) {
                 groups.forEach(group => {
                     if (group?.functionality) {
-                        const enriched = enrichWithHierarchy(group);
+                        const enriched = parseHierarchy(group.functionality);
                         const funcLower = group.functionality.toLowerCase();
                         
                         if (!functionalitiesMap.has(funcLower)) {
@@ -522,10 +678,10 @@ export async function saveCodeGroups(
         });
         
         // Convert to serializable format
-        const functionalitiesData: any = {
+        const functionalitiesData: FunctionalitiesData = {
             version: "1.3.0",
             totalFunctionalities: functionalitiesMap.size,
-            functionalities: {}
+            functionalities: Object.create(null)
         };
         
         functionalitiesMap.forEach((metadata, key) => {
@@ -543,10 +699,19 @@ export async function saveCodeGroups(
             functionalitiesFilePath, 
             JSON.stringify(functionalitiesData, null, 2)
         );
+        const bookmarks: CodeGroup[] = [];
+        for (const groups of stored.values()) {
+            for (const group of groups) {
+                if (group.source === 'bookmark') { bookmarks.push(fromStoredGroup(workspacePath, group)); }
+            }
+        }
+        return bookmarks;
         
     } catch (error) {
         logger.error(`Error saving code groups: ${error}`);
         throw error;
+    } finally {
+        await release();
     }
 }
 
@@ -554,85 +719,19 @@ export async function saveCodeGroups(
 /**
  * Loads code groups from the .groupcode directory
  */
-export async function loadCodeGroups(workspacePath: string): Promise<Map<string, CodeGroup[]> | null> {
-    if (!workspacePath || typeof workspacePath !== 'string') {
-        return null;
-    }
-    
+export async function loadCodeGroups(workspacePath: string, strict = false): Promise<Map<string, CodeGroup[]> | null> {
+    if (!workspacePath || typeof workspacePath !== 'string') { return null; }
     try {
-        const groupCodeDir = path.join(workspacePath, ".groupcode");
-        const groupsFilePath = path.join(groupCodeDir, 'codegroups.json');
-
-        try {
-            await fs.promises.access(groupsFilePath);
-        } catch {
-            return null;
+        const contents = await readGroupFile(path.join(workspacePath, '.groupcode', 'codegroups.json'));
+        if (contents === null) { return null; }
+        const groups = new Map<string, CodeGroup[]>();
+        for (const [type, entries] of parseGroupFile(contents)) {
+            if (entries.length) { groups.set(type, entries.map(entry => fromStoredGroup(workspacePath, entry))); }
         }
-        
-        const data = await readFile(groupsFilePath);
-        const serializableGroups = JSON.parse(data);
-        
-        const fileTypeGroups = new Map<string, CodeGroup[]>();
-        for (const fileType in serializableGroups) {
-            if (serializableGroups[fileType] && Array.isArray(serializableGroups[fileType])) {
-                const validGroups = serializableGroups[fileType].filter((group: unknown) => {
-                    if (!group || typeof group !== 'object') { return false; }
-                    const g = group as Record<string, unknown>;
-                    if (typeof g.functionality !== 'string' || !g.functionality) { return false; }
-                    if (typeof g.filePath !== 'string' || !g.filePath) { return false; }
-                    if (g.description !== undefined && typeof g.description !== 'string') { return false; }
-                    if (g.lineNumbers !== undefined && typeof g.lineNumbers !== 'string' && !Array.isArray(g.lineNumbers)) { return false; }
-                    return true;
-                });
-                
-                // Convert relative paths back to absolute paths and range strings to arrays
-                const groupsWithAbsolutePaths = validGroups.map((group: Record<string, unknown>) => {
-                    const functionality = group.functionality as string;
-                    const description = typeof group.description === 'string' ? group.description : undefined;
-                    const rawFilePath = group.filePath as string;
-
-                    // Handle lineNumbers - could be array (old format) or string (new format)
-                    let lineNumbers: number[];
-                    if (typeof group.lineNumbers === 'string') {
-                        lineNumbers = rangesToLineNumbers(group.lineNumbers);
-                    } else if (Array.isArray(group.lineNumbers)) {
-                        lineNumbers = (group.lineNumbers as unknown[]).filter(n => typeof n === 'number') as number[];
-                    } else {
-                        lineNumbers = [];
-                    }
-
-                    const resolvedPath = path.isAbsolute(rawFilePath)
-                        ? rawFilePath  // Already absolute (backwards compatibility)
-                        : path.resolve(workspacePath, rawFilePath);  // Convert relative to absolute
-
-                    // Note: isFavorite is NOT loaded from shared file - it's loaded from user profile
-                    // Any old isFavorite values in codegroups.json are ignored
-                    const codeGroup: CodeGroup = {
-                        functionality,
-                        description,
-                        filePath: resolvedPath,
-                        lineNumbers,
-                        isFavorite: false  // Will be set from user profile later
-                    };
-
-                    // Enrich with hierarchy information if functionality contains '>'
-                    // The enrichWithHierarchy function will preserve the isFavorite property
-                    if (functionality.includes('>')) {
-                        return enrichWithHierarchy(codeGroup);
-                    }
-
-                    return codeGroup;
-                });
-                
-                if (groupsWithAbsolutePaths.length > 0) {
-                    fileTypeGroups.set(fileType, groupsWithAbsolutePaths);
-                }
-            }
-        }
-        
-        return fileTypeGroups;
+        return groups;
     } catch (error) {
         logger.error(`Error loading code groups: ${error}`);
+        if (strict) { throw error; }
         return null;
     }
 }

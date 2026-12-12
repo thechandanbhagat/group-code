@@ -1,7 +1,13 @@
 // @group UnitTests > FileUtils : Tests for file utility functions - type detection, name parsing, line ranges
 
 import * as assert from 'assert';
-import { getFileType, getFileName, getSupportedExtensions, isSupportedFileType, getSupportedFilesGlobPattern, rangesToLineNumbers } from '../../src/utils/fileUtils';
+import { promises as fs } from 'fs';
+import { createHash } from 'crypto';
+import { execFileSync } from 'child_process';
+import * as os from 'os';
+import * as path from 'path';
+import { CodeGroup } from '../../src/groupDefinition';
+import { getFileType, getFileName, getSupportedExtensions, isSupportedFileType, getSupportedFilesGlobPattern, rangesToLineNumbers, loadCodeGroups, loadFunctionalities, saveCodeGroups } from '../../src/utils/fileUtils';
 
 describe('fileUtils', () => {
 
@@ -217,5 +223,107 @@ describe('fileUtils', () => {
         it('returns empty for non-numeric input', () => {
             assert.deepStrictEqual(rangesToLineNumbers('abc'), []);
         });
+    });
+});
+
+describe('bookmarks in codegroups.json', () => {
+    let root: string;
+    let indexPath: string;
+    beforeEach(async () => {
+        root = await fs.mkdtemp(path.join(os.tmpdir(), 'groupcode-bookmark-store-'));
+        await fs.mkdir(path.join(root, '.groupcode'));
+        indexPath = path.join(root, '.groupcode', 'codegroups.json');
+    });
+    afterEach(() => fs.rm(root, {recursive: true, force: true}));
+
+    it('preserves externally edited bookmarks across stale scans and updates the derived index', async () => {
+        const bookmark = {
+            source: 'bookmark', functionality: 'navigation > save', filePath: 'src/editor.ts',
+            lineNumbers: '8', symbol: 'Editor.save', anchor: 'save() {', before: 'class Editor {', after: 'write();'
+        };
+        await fs.writeFile(indexPath, JSON.stringify({ts: [bookmark]}));
+        const loaded = await loadCodeGroups(root, true);
+        const [entry] = loaded!.get('ts')!;
+        assert.ok(entry.id);
+        assert.strictEqual(entry.filePath, path.join(root, 'src', 'editor.ts'));
+        const [same] = (await loadCodeGroups(root, true))!.get('ts')!;
+        assert.strictEqual(same.id, entry.id);
+        const comment: CodeGroup = {functionality: 'comment', filePath: path.join(root, 'app.ts'), lineNumbers: [1, 2]};
+
+        const edited = {...bookmark, id: entry.id, description: 'Added outside the extension'};
+        const externalJSON = JSON.stringify({ts: [edited]});
+        await fs.writeFile(indexPath, externalJSON);
+        const snapshot = new Map([['ts', [comment, entry]]]);
+        const [unchanged] = await saveCodeGroups(root, snapshot, () => new Map());
+        assert.strictEqual(unchanged.description, edited.description);
+        assert.strictEqual(await fs.readFile(indexPath, 'utf8'), externalJSON);
+        const [saved] = await saveCodeGroups(root, snapshot);
+        assert.strictEqual(saved.description, edited.description);
+        assert.deepStrictEqual(JSON.parse(await fs.readFile(indexPath, 'utf8')).ts, [
+            {functionality: 'comment', filePath: 'app.ts', lineNumbers: '1-2'}, edited
+        ]);
+        assert.strictEqual((await loadFunctionalities(root))!.functionalities[entry.functionality].groupCount, 1);
+
+        await saveCodeGroups(root, new Map(), new Map([[entry.id!, {...saved, functionality: 'Navigation'}]]));
+        assert.strictEqual(JSON.parse(await fs.readFile(indexPath, 'utf8')).ts[0].functionality, 'comment');
+        await fs.writeFile(indexPath, '{}'); // External deletion must also survive stale snapshots.
+        assert.deepStrictEqual(await saveCodeGroups(root, snapshot), []);
+    });
+
+    it('persists explicit additions, changes, and removals while excluding editor state', async () => {
+        const bookmark: CodeGroup = {
+            source: 'bookmark', id: 'first', functionality: 'Docs', filePath: path.join(root, 'LICENSE'),
+            anchor: 'Copyright', fingerprint: 'document-hash', lineNumbers: [2], isFavorite: true, needsReattachment: true
+        };
+        const [saved] = await saveCodeGroups(root, new Map(), new Map([['first', bookmark]]));
+        assert.strictEqual(saved.id, 'first');
+        assert.strictEqual(saved.fingerprint, bookmark.fingerprint);
+        assert.strictEqual(saved.filePath, bookmark.filePath);
+        const [record] = JSON.parse(await fs.readFile(indexPath, 'utf8')).plaintext;
+        assert.deepStrictEqual(record, {
+            source: 'bookmark', id: 'first', functionality: 'Docs', filePath: 'LICENSE', anchor: 'Copyright',
+            fingerprint: 'document-hash', lineNumbers: '2'
+        });
+
+        await saveCodeGroups(root, new Map(), new Map([['first', {...bookmark, functionality: 'License'}]]));
+        const reloaded = await loadCodeGroups(root, true);
+        assert.strictEqual(reloaded!.get('plaintext')![0].functionality, 'License');
+        await saveCodeGroups(root, new Map(), new Map([['first', null]]));
+        assert.deepStrictEqual(await loadCodeGroups(root, true), new Map());
+    });
+
+    it('serializes simultaneous adds and passes the latest committed bookmarks to each edit', async () => {
+        const seen: number[] = [];
+        await Promise.all(['one', 'two', 'three', 'four'].map((id, index) =>
+            saveCodeGroups(root, new Map(), current => {
+                seen.push(current.size);
+                return new Map([[id, {
+                    source: 'bookmark', id, functionality: 'flow', filePath: path.join(root, 'a.js'),
+                    anchor: id, lineNumbers: [index + 1]
+                }]]);
+            })
+        ));
+        assert.deepStrictEqual(seen, [0, 1, 2, 3]);
+        const loaded = await loadCodeGroups(root, true);
+        assert.deepStrictEqual(loaded!.get('js')!.map(item => item.id).sort(), ['four', 'one', 'three', 'two']);
+        assert.deepStrictEqual((await fs.readdir(path.dirname(indexPath))).sort(), ['codegroups.json', 'functionalities.json']);
+    });
+
+    it('recovers a writer lock left behind by a terminated extension host', async () => {
+        const pid = execFileSync(process.execPath, ['-p', 'process.pid'], {encoding: 'utf8'}).trim();
+        const host = createHash('sha256').update(os.hostname()).digest('hex').slice(0, 16);
+        await fs.mkdir(indexPath + '.lock');
+        await fs.writeFile(path.join(indexPath + '.lock', `${host}.${pid}.abandoned`), '');
+        await saveCodeGroups(root, new Map());
+        assert.deepStrictEqual((await fs.readdir(path.dirname(indexPath))).sort(), ['codegroups.json', 'functionalities.json']);
+    });
+
+    it('leaves an invalid index untouched until the user repairs it', async () => {
+        for (const contents of ['{"ts":', '{"ts":{}}', '{"ts":[{"source":"bookmark"}]}']) {
+            await fs.writeFile(indexPath, contents);
+            await assert.rejects(() => saveCodeGroups(root, new Map()));
+            await assert.rejects(() => loadCodeGroups(root, true));
+            assert.strictEqual(await fs.readFile(indexPath, 'utf8'), contents);
+        }
     });
 });

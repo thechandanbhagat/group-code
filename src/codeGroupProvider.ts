@@ -1,18 +1,24 @@
 import * as vscode from 'vscode';
+import * as path from 'path';
+import { randomUUID } from 'crypto';
 import { functionalityIcon, parentGroupPaths, uiIcons } from './utils/uiIcons';
 import { CodeGroup } from './groupDefinition';
 import { parseLanguageSpecificComments, parseSourceComments } from './utils/commentParser';
-import { getFileType, getFileName, isSupportedFileType, getWorkspaceFolders, loadCodeGroups, saveCodeGroups,
+import { getFileType, getFileName, isSupportedFileType, getWorkspaceFolders, loadCodeGroups,
     loadUserFavorites, saveUserFavorites, loadGroupCodeSettings } from './utils/fileUtils';
 import { FileSelection, isUriWithin } from './utils/fileSelection';
 import { SnapshotWriter } from './utils/snapshotWriter';
 import { renamedGroup } from './utils/annotationEdits';
+import { normalizeGroupName, validateGroupName } from './utils/languageRegistry';
+import { captureBookmarkAnchor, prepareBookmarkPlacement, resolveBookmarkLine } from './utils/bookmarkAnchors';
+import { BookmarkIndex, workspaceFolderForPath } from './utils/bookmarkIndex';
 import logger from './utils/logger';
 import { readScanSource, scanAwait, scanConcurrent, scanProgressMessage, sourceFingerprint,
     WorkspaceScanProgress, WorkspaceScanResult } from './utils/workspaceScanner';
 
 export class CodeGroupProvider implements vscode.Disposable {
     private documents = new Map<string, CodeGroup[]>();
+    private bookmarks = new BookmarkIndex(folder => this.commentSnapshot(folder), () => this.rebuild());
     private groups = new Map<string, CodeGroup[]>();
     private functionalities = new Set<string>();
     private favorites = new Set<string>();
@@ -46,16 +52,18 @@ export class CodeGroupProvider implements vscode.Disposable {
     private rebuild(): void {
         this.groups.clear();
         this.functionalities.clear();
-        for (const [file, groups] of this.documents) {
-            const type = getFileType(file);
+        const add = (file: string, groups: CodeGroup[]) => {
+            const type = getFileType(file) || 'plaintext';
+            let typedGroups = this.groups.get(type);
+            if (!typedGroups) { typedGroups = []; this.groups.set(type, typedGroups); }
             for (const group of groups) {
                 group.isFavorite = this.favorites.has(this.key(file, group.functionality));
                 this.functionalities.add(group.functionality);
+                typedGroups.push(group);
             }
-            let typedGroups = this.groups.get(type);
-            if (!typedGroups) { typedGroups = []; this.groups.set(type, typedGroups); }
-            for (const group of groups) { typedGroups.push(group); }
-        }
+        };
+        for (const [file, groups] of this.documents) { add(file, groups); }
+        for (const bookmark of this.bookmarks.groups()) { add(bookmark.filePath, [bookmark]); }
         this.updateStatusBar();
         if (!this.disposed) { this.onDidUpdateGroupsEventEmitter.fire(); }
     }
@@ -63,12 +71,18 @@ export class CodeGroupProvider implements vscode.Disposable {
         // Keep a document URI intact when it came from VS Code. Rebuilding it from
         // fsPath can lose the canonical workspace identity on paths behind a
         // symlink (macOS /var -> /private/var) or a Windows 8.3 path.
-        return vscode.workspace.getWorkspaceFolder(typeof file === 'string' ? vscode.Uri.file(file) : file);
+        return typeof file === 'string' ? workspaceFolderForPath(file) : vscode.workspace.getWorkspaceFolder(file);
     }
     private belongsToWorkspaceRoot(file: string, folder: string): boolean {
         // getWorkspaceFolders normalizes separators, while Uri.fsPath preserves the
         // platform form. Compare URI identities so Windows paths are not excluded.
-        return this.rootFor(file)?.uri.toString() === vscode.Uri.file(folder).toString();
+        const root = this.rootFor(file);
+        return !!root && (root.uri.toString() === vscode.Uri.file(folder).toString() || path.relative(root.uri.fsPath, folder) === '');
+    }
+    private sourceUri(file: string): vscode.Uri {
+        const root = this.rootFor(file);
+        if (!root || root.uri.scheme === 'file') { return vscode.Uri.file(file); }
+        return vscode.Uri.joinPath(root.uri, ...path.relative(root.uri.fsPath, file).split(path.sep));
     }
     private async loadFavorites(): Promise<void> {
         this.favorites.clear();
@@ -83,14 +97,17 @@ export class CodeGroupProvider implements vscode.Disposable {
         const scanRoots: vscode.WorkspaceFolder[] = [];
         for (const folder of vscode.workspace.workspaceFolders || []) {
             const saved = await loadCodeGroups(folder.uri.fsPath);
+            const bookmarks: CodeGroup[] = [];
             if (saved) {
                 for (const groups of saved.values()) {
                     for (const group of groups) {
                         if (this.rootFor(group.filePath)?.uri.toString() !== folder.uri.toString()) { continue; }
+                        if (group.source === 'bookmark') { bookmarks.push(group); continue; }
                         this.documents.set(group.filePath, [...(this.documents.get(group.filePath) || []), group]);
                     }
                 }
             }
+            this.bookmarks.replace(folder.uri.fsPath, bookmarks);
             if ((await loadGroupCodeSettings(folder.uri.fsPath)).autoScan) { scanRoots.push(folder); }
         }
         this.rebuild();
@@ -139,6 +156,12 @@ export class CodeGroupProvider implements vscode.Disposable {
         }
         // Directory deletion/rename also removes all descendants.
         let removed = false;
+        for (const bookmark of this.bookmarks.groups()) {
+            if (bookmark.filePath === file || isUriWithin(uri, this.sourceUri(bookmark.filePath))) {
+                bookmark.needsReattachment = true;
+                removed = true;
+            }
+        }
         for (const known of this.documents.keys()) {
             if (known === file || isUriWithin(uri, vscode.Uri.file(known))) {
                 this.revisions.set(known, ++this.revision);
@@ -294,6 +317,7 @@ export class CodeGroupProvider implements vscode.Disposable {
             if (current) { snapshot.set(file, current); } else { snapshot.delete(file); }
         }
         this.documents = snapshot;
+        this.bookmarks.prune();
         for (const file of this.scanCache.keys()) {
             const owner = this.rootFor(file)?.uri.toString();
             if (!owner || !activeRoots.has(owner) || (scannedRoots.has(owner) && !retainedCache.has(file))) { this.scanCache.delete(file); }
@@ -309,21 +333,109 @@ export class CodeGroupProvider implements vscode.Disposable {
     async processExternalFolder(_folderPath: string): Promise<void> {
         throw new Error('Add the folder to the workspace before scanning it.');
     }
+    private commentSnapshot(folder: string): Map<string, CodeGroup[]> {
+        const snapshot = new Map<string, CodeGroup[]>();
+        for (const [file, groups] of this.documents) {
+            if (!this.belongsToWorkspaceRoot(file, folder)) { continue; }
+            const type = getFileType(file);
+            let typedGroups = snapshot.get(type);
+            if (!typedGroups) { typedGroups = []; snapshot.set(type, typedGroups); }
+            for (const group of groups) { typedGroups.push({ ...group, lineNumbers: [...group.lineNumbers] }); }
+        }
+        return snapshot;
+    }
+
+    reloadBookmarks(root: vscode.WorkspaceFolder): Promise<void> {
+        return this.bookmarks.reload(root.uri.fsPath);
+    }
+
+    private bookmarkFolder(file: vscode.Uri): vscode.WorkspaceFolder {
+        const folder = this.rootFor(file);
+        if (!folder || file.scheme !== folder.uri.scheme ||
+            vscode.workspace.asRelativePath(file, false).split(/[\\/]/).some(part => part === '.git' || part === '.groupcode')) {
+            throw new Error('Select a source file inside the workspace to bookmark.');
+        }
+        return folder;
+    }
+
+    async addBookmark(document: vscode.TextDocument, line: number, name: string): Promise<void> {
+        const folder = this.bookmarkFolder(document.uri);
+        const error = validateGroupName(name);
+        if (error) { throw new Error(error); }
+        const functionality = normalizeGroupName(name);
+        const version = document.version;
+        const { location, resolve } = await prepareBookmarkPlacement(document, line);
+        const id = randomUUID();
+        const bookmark: CodeGroup = { source: 'bookmark', id, functionality, filePath: document.uri.fsPath, ...location };
+        await this.bookmarks.save(folder.uri.fsPath, current => {
+            if (document.version !== version) { throw new Error('The source changed. Select the bookmark location again.'); }
+            const duplicate = [...current.values()].some(group => group.filePath === bookmark.filePath &&
+                normalizeGroupName(group.functionality) === functionality && resolve(group) === line);
+            return duplicate ? new Map() : new Map([[id, bookmark]]);
+        });
+    }
+
+    async reattachBookmark(group: CodeGroup, document: vscode.TextDocument, line: number): Promise<void> {
+        const folder = this.bookmarkFolder(document.uri);
+        if (!this.belongsToWorkspaceRoot(group.filePath, folder.uri.fsPath)) {
+            throw new Error('Select a target in the same workspace folder as the bookmark.');
+        }
+        const version = document.version;
+        const location = await captureBookmarkAnchor(document, line);
+        await this.bookmarks.save(folder.uri.fsPath, current => {
+            if (document.version !== version) { throw new Error('The source changed. Select the bookmark location again.'); }
+            const id = group.id;
+            const previous = id && current.get(id);
+            if (!previous || !id) { throw new Error('This bookmark no longer exists.'); }
+            return new Map([[id, { ...previous, ...location, filePath: document.uri.fsPath }]]);
+        });
+    }
+
+    async removeBookmark(group: CodeGroup): Promise<void> {
+        const folder = this.bookmarkFolder(this.sourceUri(group.filePath));
+        if (group.source !== 'bookmark' || !group.id) { throw new Error('Select a bookmark to remove.'); }
+        const id = group.id;
+        await this.bookmarks.save(folder.uri.fsPath, () => new Map([[id, null]]));
+    }
+
+    async renameBookmarks(oldName: string, newName: string, file: string): Promise<number> {
+        const folder = this.bookmarkFolder(this.sourceUri(file));
+        let count = 0;
+        await this.bookmarks.save(folder.uri.fsPath, current => {
+            const edits = new Map<string, CodeGroup>();
+            for (const [id, group] of current) {
+                if (group.filePath !== file) { continue; }
+                const name = normalizeGroupName(group.functionality);
+                const renamed = renamedGroup(name, oldName, newName);
+                if (renamed !== name) { edits.set(id, { ...group, functionality: renamed }); }
+            }
+            count = edits.size;
+            return edits;
+        });
+        return count;
+    }
+
+    async moveBookmarks(oldUri: vscode.Uri, newUri: vscode.Uri): Promise<void> {
+        const folder = this.rootFor(oldUri);
+        if (!folder || folder.uri.toString() !== this.rootFor(newUri)?.uri.toString()) { return; }
+        await this.bookmarks.save(folder.uri.fsPath, current => {
+            const edits = new Map<string, CodeGroup>();
+            for (const [id, group] of current) {
+                if (group.filePath === oldUri.fsPath || isUriWithin(oldUri, this.sourceUri(group.filePath))) {
+                    const filePath = path.join(newUri.fsPath, path.relative(oldUri.fsPath, group.filePath));
+                    edits.set(id, { ...group, filePath });
+                }
+            }
+            return edits;
+        });
+    }
+
     async saveGroups(folderPath?: string, force = false): Promise<void> {
         for (const folder of folderPath ? [folderPath] : getWorkspaceFolders()) {
             let writer = this.writers.get(folder);
             if (!writer) {
-                writer = new SnapshotWriter(async () => {
-                    const snapshot = new Map<string, CodeGroup[]>();
-                    for (const [file, groups] of this.documents) {
-                        if (!this.belongsToWorkspaceRoot(file, folder)) { continue; }
-                        const type = getFileType(file);
-                        let typedGroups = snapshot.get(type);
-                        if (!typedGroups) { typedGroups = []; snapshot.set(type, typedGroups); }
-                        for (const group of groups) { typedGroups.push({ ...group, lineNumbers: [...group.lineNumbers] }); }
-                    }
-                    await saveCodeGroups(folder, snapshot);
-                }, error => { logger.error('Could not persist code groups', error); vscode.window.showErrorMessage('Could not save the code group index. See Group Code output.'); });
+                writer = new SnapshotWriter(() => this.bookmarks.save(folder),
+                    error => { logger.error('Could not persist code groups', error); vscode.window.showErrorMessage('Could not save the code group index. See Group Code output.'); });
                 this.writers.set(folder, writer);
             }
             writer.schedule();
@@ -400,11 +512,28 @@ export class CodeGroupProvider implements vscode.Disposable {
                 return;
             }
             
-            const document = await vscode.workspace.openTextDocument(group.filePath);
+            if (group.source === 'bookmark') {
+                const saved = this.bookmarks.get(group);
+                if (!saved) { throw new Error('This bookmark no longer exists.'); }
+                group = saved;
+            }
+            const document = await vscode.workspace.openTextDocument(this.sourceUri(group.filePath));
+            let line = group.lineNumbers[0] === undefined ? undefined : group.lineNumbers[0] - 1;
+            if (group.source === 'bookmark') {
+                line = await resolveBookmarkLine(group, document);
+                group.needsReattachment = line === undefined;
+                if (line === undefined) {
+                    this.rebuild();
+                    vscode.window.showWarningMessage('Bookmark target could not be identified. Select its new location and use Reattach Bookmark from the group tree.');
+                    return;
+                }
+                group.lineNumbers = [line + 1];
+                this.rebuild();
+            }
             const editor = await vscode.window.showTextDocument(document);
             
-            if (group.lineNumbers && group.lineNumbers.length > 0) {
-                const position = new vscode.Position(group.lineNumbers[0] - 1, 0);
+            if (line !== undefined) {
+                const position = new vscode.Position(line, 0);
                 editor.selection = new vscode.Selection(position, position);
                 editor.revealRange(
                     new vscode.Range(position, position),
@@ -413,7 +542,13 @@ export class CodeGroupProvider implements vscode.Disposable {
             }
         } catch (error) {
             logger.error('Error navigating to group', error);
-            vscode.window.showErrorMessage(`Unable to navigate to the group in ${group.filePath}`);
+            if (group.source === 'bookmark') {
+                group.needsReattachment = true;
+                this.rebuild();
+                vscode.window.showWarningMessage('Bookmark target is unavailable. Use Reattach Bookmark from the group tree to select a new location.');
+            } else {
+                vscode.window.showErrorMessage(`Unable to navigate to the group in ${group.filePath}`);
+            }
         }
     }
     

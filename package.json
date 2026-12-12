@@ -171,6 +171,22 @@
         "category": "Group Code",
         "icon": "$(add)",
         "enablement": "editorHasSelection || editorTextFocus"
+      },
+      {
+        "command": "groupCode.addBookmark",
+        "title": "Add to Group as Bookmark…",
+        "category": "Group Code",
+        "icon": "$(bookmark)"
+      },
+      {
+        "command": "groupCode.reattachBookmark",
+        "title": "Reattach Bookmark to Current Line",
+        "category": "Group Code"
+      },
+      {
+        "command": "groupCode.removeBookmark",
+        "title": "Remove Bookmark",
+        "category": "Group Code"
       }
     ],
     "chatParticipants": [
@@ -273,9 +289,18 @@
       }
     ],
     "menus": {
+      "commandPalette": [
+        { "command": "groupCode.reattachBookmark", "when": "false" },
+        { "command": "groupCode.removeBookmark", "when": "false" }
+      ],
       "editor/context": [
         {
           "command": "groupCode.quickAddGroup",
+          "group": "1_groupcode@1",
+          "when": "editorHasSelection || editorTextFocus"
+        },
+        {
+          "command": "groupCode.addBookmark",
           "group": "1_groupcode@1",
           "when": "editorHasSelection || editorTextFocus"
         },
@@ -298,6 +323,16 @@
       ],
       "explorer/context": [],
       "view/item/context": [
+        {
+          "command": "groupCode.reattachBookmark",
+          "when": "viewItem == groupCodeBookmark",
+          "group": "bookmarks@1"
+        },
+        {
+          "command": "groupCode.removeBookmark",
+          "when": "viewItem == groupCodeBookmark",
+          "group": "bookmarks@2"
+        },
         {
           "command": "groupCode.toggleFavorite",
           "when": "view == groupCodeExplorer && viewItem == hierarchyNode || view == groupCodeExplorerView && viewItem == hierarchyNode",

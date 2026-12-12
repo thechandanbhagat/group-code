@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bookmark source lines from the editor and navigate to them alongside `@group` comments. Bookmarks persist in `.groupcode/codegroups.json` across rescans and restarts and can be reattached or removed from either tree view.
 
+### Fixed
+
+- The language-model tool reads, previews, and edits the explicitly requested file rather than an unrelated active editor. Supplied source text remains non-editing.
+- Reject manual and AI annotation insertions that split Python backslash continuations.
+- Preserve SQL dollar-quoted string contents when indexing, renaming, removing, or generating annotations.
+
 ## [1.10.2] - 2026-11-25
 
 ### Fixed

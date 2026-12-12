@@ -417,6 +417,10 @@ Model selection uses an exact saved model ID first, then the chat-selected model
 
 AI generation requests structured annotations and inserts comments locally. It rejects malformed results, invalid locations, cancellation, and source changes made during the request. Add, rename, remove, conversion, and AI edits remain open for review and Undo; save the documents to persist source changes. Diff previews show the complete proposed source.
 
+The language-model tool uses an explicit absolute `filePath` on the workspace host when supplied; otherwise it uses the active document. Supplying `code` processes that text in memory without editing a document, with `filePath` and `language` used as context.
+
+Manual and AI annotation insertion reject Python backslash-continued lines; choose the first line of the statement instead. SQL dollar-quoted bodies are treated as literal data, so their contents are not indexed, renamed, removed, or used as annotation insertion points.
+
 ## Data Storage
 
 Each workspace folder owns its `.groupcode/codegroups.json` and `functionalities.json` metadata. The former holds both saved bookmarks (entries with `"source": "bookmark"`) and the index of `@group` comments. Scanning refreshes the comment entries and preserves bookmarks. Bookmarking changes the metadata only, so source files keep their original contents.
